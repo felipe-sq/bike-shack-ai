@@ -31,6 +31,24 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Resolved (same day):** User duplicated the live theme into `1-bike-shack-ai-theme-copy` (`#154833191106`, role `unpublished`). All future feature work (starting with "Formula One Grid") should target this theme via `--theme 154833191106` on `shopify theme push`/`pull`/`dev`, not the live theme (`#154044203202`).
 
+## 2026-08-06 — Scoped "custom-modern-grid" feature (Phase 1 complete)
+
+**What happened:** Ran `/start-feature` then `/scope-feature` for a rebuilt collection-page product grid modelled on landonorris.com. Branch `feature/custom-modern-grid`, folder `.claude/features/feature-custom-modern-grid/`. Extended Brief written; not yet planned or built.
+
+**Approach chosen:** New custom section (`section-modern-grid.liquid` + CSS + JS) on a **new dedicated template** `collection.modern-grid.json`, assigned to the helmets collection only. Rejected editing `main-collection-product-grid.liquid` / `card-product.liquid` — ripple risk across search, homepage and related products. Feature reverts by unassigning one template.
+
+**Findings worth remembering beyond this feature:**
+- **`scheme-1` already contains the brand neon:** background `#1f1f21`, button `#e3fc02`. Dawn emits colours as RGB triplets, so accents are `rgb(var(--color-button))`. No raw colour pickers were needed anywhere — reuse this before ever adding a colour setting.
+- **`facets.js` needs only three DOM hooks** to keep filtering/sorting alive in a *custom* section: `#ProductGridContainer`, an inner `.collection` wrapper, and `#product-grid[data-id]`. Means custom grids don't have to sacrifice facets.
+- **`assets/mask-arch.svg` is the theme's precedent for SVG clip-path shapes** (`clipPathUnits="objectBoundingBox"` + `transform="scale(0.01,0.01)"`), and `component-card.css` lines 555–562 already animate `clip-path` to an `ellipse()` behind a `prefers-reduced-motion` guard. Custom masked/animated shapes should extend these, not reinvent them.
+- **Conflict to remember:** Dawn's `animate--slide-in` scroll-reveal animates `transform: translateY()`. Any layout that also uses `translateY()` (like a staggered grid) will fight it. Pick one.
+
+**Accepted trade-offs:** No price and no sold-out indicator on the cards (client prioritised minimalism matching approved screenshots) — availability and price are only discoverable on the product page. No scroll-reveal animation on this grid. Hover-only lifestyle imagery is invisible to touch users.
+
+**Open questions (non-blocking):** expected size of the helmet range — layout degrades past ~24 products; whether lifestyle photography is a key selling point, since touch users never see it.
+
+**To validate at planning time:** whether `"enabled_on": {"templates": ["collection"]}` coexists cleanly with `presets` in section schema. This deviates from the project default that sections be usable everywhere — justified here because the section infers its collection and can't work off a collection template.
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-project-log.md — v1.0
