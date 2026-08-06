@@ -29,6 +29,8 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Risk flagged to user:** The theme being edited directly (`1-bike-shack-ai-theme`) is the store's **live/published** theme. This project's own CLAUDE.md non-negotiables list "Never edit the live/published theme" — recommended workflow going forward is to duplicate it into an unpublished/dev theme for future changes, then push to live deliberately. Low stakes for now (personal dev store, no real customers), but worth adopting before doing real client work.
 
+**Resolved (same day):** User duplicated the live theme into `1-bike-shack-ai-theme-copy` (`#154833191106`, role `unpublished`). All future feature work (starting with "Formula One Grid") should target this theme via `--theme 154833191106` on `shopify theme push`/`pull`/`dev`, not the live theme (`#154044203202`).
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-project-log.md — v1.0
