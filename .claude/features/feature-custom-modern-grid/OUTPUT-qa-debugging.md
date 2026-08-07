@@ -324,10 +324,45 @@ them. VoiceOver was never affected — it navigates with VO keys, not Tab.
   `:focus-visible` matches, neon indicator traces the silhouette with no rectangular ring.
 - Safari: confirmed by user via `Option+Tab`.
 
-#### Not re-tested after these changes
-The tighter gap alters layout at every breakpoint. Round 2's title-truncation and
-stagger checks were done at 40px gaps and have **not** been repeated at 14px. Worth a
-re-check at the 990px and ~1250px widths where titles previously clipped.
+#### [PASS] Breakpoint sweep re-run at 14px gap (2026-08-07, automated via Chrome DevTools)
+
+Measured `.modern-grid-card__title` `scrollWidth > clientWidth` (the element that carries
+`overflow:hidden` + `text-overflow:ellipsis`) and the `.modern-grid__item` transform, on
+dev theme `#154876543170`.
+
+| Viewport | Cols | Card | Titles clipped | Stagger | Clearance |
+|---|---|---|---|---|---|
+| 1600 | 4 | 361px | 0 | `[0,+131,0,+131]` | +19px |
+| 1250 | 4 | 273px | 0 | `[0,+99,0,+99]` | +19px |
+| 1100 | 4 | 236px | 0 | `[0,+86,0,+86]` | +19px |
+| 990 | 4 | 208px | 0 | `[0,+76,0,+76]` | +19px |
+| 989 | 2 | 430px | 0 | none (correct) | n/a |
+| 390 | 2 | 173px | 0 | none (correct) | n/a |
+| 375 | 2 | 166px | **1** — "Spartan 2026" by 2px | none | n/a |
+| 320 | 2 | 138px | **1** — "Spartan 2026" by 15px | none | n/a |
+
+- **Round 2's truncation defect did not return.** The 990–1250px band that previously
+  clipped is clean; the tighter gap gives every card *more* width, not less.
+- **Stagger compensation holds at every width.** The offset scales with card size and the
+  grid's `margin-bottom` stays exactly 19px ahead of it, because both derive from
+  `--modern-grid-gap`. Confirmed the stagger correctly switches off at 989px.
+- **Bonus regression check:** at 390px the hover image still resolves to the 1×1 GIF
+  fallback (`data:image/gif;base64,...`), so the `b447e41` mobile-bandwidth fix survived.
+
+#### [OPEN — pre-existing, not caused by these changes] "Spartan 2026" clips below ~380px
+
+Only the one product whose title carries a year suffix; the year is `flex-shrink: 0`, so
+all the pressure lands on the name. Verified against the old gap at 320px: **20px gap
+clipped it 17px, the new 14px gap clips it 15px** — the change slightly *improved* it.
+
+Threshold is between 375 and 390px. At 375 (iPhone SE 2/3, 13 mini) it is a 2px hairline;
+at 320 (iPhone SE 1st gen) it is a visible ellipsis. Untouched at 390+ (iPhone 12 onward).
+
+No fix applied — it predates this work and was not in scope. If it should be fixed, the
+cheapest levers are the 0.6rem title↔year gap and 0.4rem `padding-right` (≈5px combined,
+enough for 375 but not 320); 320px would additionally need a smaller mobile font size.
+Note `--modern-grid-notch-left` cannot go below 48.5% — that is where the SVG path's notch
+corner sits, so there is only ~1.5% of headroom there.
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
