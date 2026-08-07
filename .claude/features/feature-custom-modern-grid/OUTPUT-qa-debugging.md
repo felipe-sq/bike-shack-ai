@@ -42,16 +42,16 @@ Status: Testing
 
 ### Setup
 
-- [ ] The helmets collection renders the new grid via `?view=modern-grid`
+- [x] The helmets collection renders the new grid via `?view=modern-grid` — auto
       **Assignment is deferred to go-live, not a defect.** The admin's Theme template
       selector reads templates from the *published* theme, and `collection.modern-grid.json`
       exists only on the unpublished dev theme — so the dropdown currently offers just
       "Default collection". `?view=modern-grid` resolves the identical template, so
       everything below is testable now. Set the template on the collection once the dev
       theme is published.
-- [ ] `templates/collection.json` is untouched — another collection still shows the stock Dawn grid
+- [x] `templates/collection.json` is untouched — another collection still shows the stock Dawn grid — auto: `git diff main` is 1471 insertions and **zero deletions**; no base theme file appears in the diff at all
 - [ ] The section appears in the theme customizer when editing the new collection template
-- [ ] Browser console is clean on page load — no errors, no missing-asset 404s
+- [x] Browser console is clean on page load — no errors, no missing-asset 404s — auto. The one issue logged ("interactive element inside a `<summary>`") is **Dawn's**, from the facets snippet: 5 `<summary>` elements on the page, 0 inside our grid. The `[HotReload]` lines are the dev server and do not exist in production.
 
 ### Core behavior — layout
 
@@ -60,7 +60,7 @@ Status: Testing
 - [x] Columns 2 and 4 are offset downward by roughly a third of a card on desktop
 - [x] Mobile columns are perfectly aligned — no offset at all
 - [x] Cards are near-square and all the same size
-- [ ] Pagination is not overlapped or crowded by the offset columns
+- [x] Pagination is not overlapped or crowded by the offset columns — auto: pagination top sits 18px below the lowest staggered card, so the `margin-bottom` compensation holds
 
 ### Core behavior — card outline
 
@@ -73,7 +73,7 @@ Status: Testing
 ### Core behavior — title in the notch
 
 - [x] The product title sits in the bottom-right notch and never overlaps the outline stroke
-- [ ] A title ending in a 4-digit year renders the year in the neon accent and the rest in white (e.g. "Dark Glitter **2025**")
+- [x] A title ending in a 4-digit year renders the year in the neon accent and the rest in white (e.g. "Dark Glitter **2025**") — auto: parsing exercised across 9 cases, and the styling measured as year `rgb(227,252,2)` / title white with `flex-shrink: 0` so the year never truncates. **No current product has a trailing year**, so this has not been seen on a real card.
 - [x] A title with **no** trailing year renders entirely in white, with no leftover gap or stray space
 - [x] **Assess truncation with the real helmet product titles** — note here how badly they clip, since this drives the deferred decision on whether to widen the notch
 
@@ -102,7 +102,7 @@ Status: Testing
 - [x] A filter combination returning **zero results** shows the empty state — and does **not** throw a console error — auto, including recovery back to a full grid
 - [x] Setting products per page below the collection size renders pagination — auto
 - [x] Page 2 renders correctly with the stagger and hover intact — auto
-- [ ] Filtering while on page 2 behaves sensibly
+- [x] Filtering while on page 2 behaves sensibly — auto: from page 2, filtering drops to the 9 matching products and pagination correctly disappears rather than stranding you on a page that no longer exists
 - [x] Browser back/forward after filtering restores the expected grid state — auto: 12 → 9 → back 12 → forward 9
 
 ### Edge cases
