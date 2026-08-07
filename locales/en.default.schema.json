@@ -2475,6 +2475,12 @@
         }
       }
     },
+    "modern-grid": {
+      "name": "Modern grid",
+      "presets": {
+        "name": "Modern grid"
+      }
+    },
     "multicolumn": {
       "name": "Multicolumn",
       "settings": {
