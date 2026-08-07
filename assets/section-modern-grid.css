@@ -22,7 +22,23 @@
   /* Left edge of the title, kept clear of the notch corner at 48.5%. */
   --modern-grid-notch-left: 50%;
 
-  --modern-grid-gap: var(--grid-mobile-horizontal-spacing);
+  /*
+   * Deliberately NOT Dawn's --grid-*-horizontal-spacing (40px desktop / 20px
+   * mobile). The notched silhouette reads as one connected system only when the
+   * cards nearly touch; at Dawn's 40px they float as separate tiles and the
+   * effect is lost. Measured off the approved references:
+   *
+   *   desktop  16px gutters on 477px cards  = 3.35% of card width
+   *   mobile   14px gutters on 182px cards  = 7.70% of card width
+   *
+   * At our 1600px page width both ratios resolve to ~14px, so one value serves
+   * both breakpoints and the old mobile-halving override is gone. Dawn's 40px
+   * would be 10.8% here — roughly three times the reference.
+   *
+   * Single point of control: the stagger's margin-bottom below is derived from
+   * this, so changing it keeps the layout self-consistent.
+   */
+  --modern-grid-gap: 14px;
 
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -30,12 +46,6 @@
   margin: 0 0 2rem;
   padding: 0;
   list-style: none;
-}
-
-@media screen and (min-width: 750px) {
-  .modern-grid {
-    --modern-grid-gap: var(--grid-desktop-horizontal-spacing);
-  }
 }
 
 /*
