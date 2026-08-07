@@ -113,6 +113,21 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Still true and load-bearing:** the card's `aspect-ratio: 407 / 411`; the stagger's `nth-child(4n)` staying tied to the 990px four-column breakpoint; and the clip-path defs living outside `#ProductGridContainer`.
 
+## 2026-08-07 — `custom-modern-grid` merged to `main`
+
+**What happened:** Merged `feature/custom-modern-grid` into `main` with `--no-ff` and pushed both branches to `origin`. Feature branch kept, not deleted.
+
+**Decision — `--no-ff` over fast-forward:** the merge was a clean fast-forward, but a merge commit keeps the thirteen feature commits grouped under one revertable parent. On a theme repo that maps to a live storefront, being able to back a whole feature out with a single `git revert -m 1` is worth the extra commit.
+
+**Important distinction, easy to get wrong later:** this repo has **no GitHub↔Shopify theme connection**. Pushing to `main` is version control only — it does not deploy. Code reaches the store exclusively via `shopify theme push --theme <id>`. Nothing a shopper sees changed as a result of this merge.
+
+**Still outstanding to actually go live** (unchanged by the merge, and each one is the user's call):
+1. Confirm the dev theme `#154833191106` holds the final merged code (`shopify theme push --theme 154833191106`) — `theme dev` was syncing during QA but that has not been verified since the session ended.
+2. Publish that theme. Only then does the admin's template selector offer `collection.modern-grid`, because it reads from the *published* theme.
+3. Assign the template to the `bike-helmets` collection in admin.
+
+**Risk to watch:** step 2 publishes over the current live theme (`#154044203202`). That is the "never edit the live/published theme" line, so it needs deliberate approval each time — and the live theme should stay recoverable (it is still its own unpublished-able theme record, so rollback is a re-publish, not a restore).
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-project-log.md — v1.0
