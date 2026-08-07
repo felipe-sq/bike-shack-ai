@@ -358,11 +358,30 @@ clipped it 17px, the new 14px gap clips it 15px** — the change slightly *impro
 Threshold is between 375 and 390px. At 375 (iPhone SE 2/3, 13 mini) it is a 2px hairline;
 at 320 (iPhone SE 1st gen) it is a visible ellipsis. Untouched at 390+ (iPhone 12 onward).
 
-No fix applied — it predates this work and was not in scope. If it should be fixed, the
-cheapest levers are the 0.6rem title↔year gap and 0.4rem `padding-right` (≈5px combined,
-enough for 375 but not 320); 320px would additionally need a smaller mobile font size.
-Note `--modern-grid-notch-left` cannot go below 48.5% — that is where the SVG path's notch
-corner sits, so there is only ~1.5% of headroom there.
+**→ Fixed 2026-08-07 for 360px and up.** Below 990px the label's `gap` drops 0.6→0.3rem and
+`padding-right` 0.4→0.2rem, buying ~5px exactly where the card is smallest. The original
+roomier values are restored inside the **existing** 990px block, so no new breakpoint was
+introduced and desktop is untouched.
+
+Rejected alternatives: shrinking the mobile font (changes the approved design at all
+mobile widths to solve one title) and moving `--modern-grid-notch-left` (capped at 48.5%
+by the SVG path's notch corner — only ~1.5% of headroom, not enough).
+
+| Viewport | Before fix | After fix |
+|---|---|---|
+| 390 | clean | clean |
+| 375 (iPhone SE 2/3, 13 mini) | clipped 2px | **clean** |
+| 360 (most Android) | clipped ~6px | **clean** |
+| 320 (iPhone SE 1st gen) | clipped 15px | clipped 10px — still truncates |
+| 990 / 1600 desktop | clean | **unchanged** — `gap:6px`, stagger `[0,+131,0,+131]`, margin `149.867px` |
+
+**Accepted, still open at 320px.** Solving it needs a smaller mobile font size, which was
+judged not worth altering the approved design for a single product title on a 2016 device.
+
+**Headroom warning for future content.** At 360px "Spartan 2026" fits with **zero spare
+characters** — measured by appending characters until it clipped. Any title that is longer
+*and* carries a year suffix will truncate at 360px. The year is `flex-shrink: 0`, so all
+the pressure falls on the name. Worth checking before adding products with year suffixes.
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
