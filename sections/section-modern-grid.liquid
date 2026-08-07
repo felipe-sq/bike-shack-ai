@@ -14,6 +14,15 @@
 
 {{ 'section-modern-grid.css' | asset_url | stylesheet_tag }}
 
+{%- comment -%}
+  Only pull in the facets bundle when a facets control is actually on, per the
+  theme's convention of loading component assets conditionally.
+{%- endcomment -%}
+{%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+  {{ 'component-facets.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
 {%- style -%}
   .section-{{ section.id }}-padding {
     padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
@@ -35,7 +44,101 @@
 {%- endcomment -%}
 {%- if collection != blank -%}
   <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
-    {% comment %} Markup lands here in build step 2. {% endcomment %}
+    {%- paginate collection.products by section.settings.products_per_page -%}
+      {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+        <aside
+          aria-labelledby="verticalTitle"
+          class="facets-wrapper page-width{% unless section.settings.enable_filtering %} facets-wrapper--no-filters{% endunless %}"
+          id="main-collection-filters"
+          data-id="{{ section.id }}"
+        >
+          {%- render 'facets',
+            results: collection,
+            enable_filtering: section.settings.enable_filtering,
+            enable_sorting: section.settings.enable_sorting,
+            filter_type: section.settings.filter_type,
+            paginate: paginate
+          -%}
+        </aside>
+      {%- endif -%}
+
+      {%- comment -%}
+        `facets.js` reaches for #ProductGridContainer, a .collection inside it, and
+        #product-grid[data-id] with no null guards — a missing hook throws rather
+        than degrading. All three must therefore also exist in the empty state.
+      {%- endcomment -%}
+      <div id="ProductGridContainer">
+        {%- if collection.products.size == 0 -%}
+          <div class="collection collection--empty page-width" id="product-grid" data-id="{{ section.id }}">
+            <div class="title-wrapper center">
+              <h2 class="title title--primary">
+                {{ 'sections.collection_template.empty' | t -}}
+                <br>
+                {{
+                  'sections.collection_template.use_fewer_filters_html'
+                  | t: link: collection.url, class: 'underlined-link link'
+                }}
+              </h2>
+            </div>
+          </div>
+        {%- else -%}
+          <div class="collection page-width">
+            <ul
+              id="product-grid"
+              data-id="{{ section.id }}"
+              class="modern-grid"
+              role="list"
+            >
+              {%- for product in collection.products -%}
+                {%- liquid
+                  assign lazy_load = false
+                  if forloop.index > 4
+                    assign lazy_load = true
+                  endif
+                -%}
+                <li class="modern-grid__item">
+                  <a class="modern-grid-card" href="{{ product.url }}">
+                    <div class="modern-grid-card__media">
+                      {%- if product.featured_media -%}
+                        <img
+                          src="{{ product.featured_media | image_url: width: 533 }}"
+                          srcset="
+                            {%- if product.featured_media.width >= 165 -%}{{ product.featured_media | image_url: width: 165 }} 165w,{%- endif -%}
+                            {%- if product.featured_media.width >= 360 -%}{{ product.featured_media | image_url: width: 360 }} 360w,{%- endif -%}
+                            {%- if product.featured_media.width >= 533 -%}{{ product.featured_media | image_url: width: 533 }} 533w,{%- endif -%}
+                            {%- if product.featured_media.width >= 720 -%}{{ product.featured_media | image_url: width: 720 }} 720w,{%- endif -%}
+                            {%- if product.featured_media.width >= 940 -%}{{ product.featured_media | image_url: width: 940 }} 940w,{%- endif -%}
+                            {{ product.featured_media | image_url }} {{ product.featured_media.width }}w
+                          "
+                          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 750px) calc((100vw - 130px) / 4), calc((100vw - 35px) / 2)"
+                          alt=""
+                          width="{{ product.featured_media.width }}"
+                          height="{{ product.featured_media.height }}"
+                          class="modern-grid-card__image modern-grid-card__image--primary"
+                          {% if lazy_load %}
+                            loading="lazy"
+                          {% endif %}
+                        >
+                      {%- else -%}
+                        {{ 'product-apparel-2' | placeholder_svg_tag: 'modern-grid-card__image modern-grid-card__image--primary placeholder-svg' }}
+                      {%- endif -%}
+                    </div>
+
+                    <div class="modern-grid-card__label">
+                      <span class="modern-grid-card__title">{{ product.title | escape }}</span>
+                    </div>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+
+            {%- if paginate.pages > 1 -%}
+              {%- render 'pagination', paginate: paginate, anchor: '' -%}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endpaginate -%}
   </div>
 {%- endif -%}
 
