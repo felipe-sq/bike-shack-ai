@@ -160,6 +160,22 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 **Theme state:** work now targets `Copy of 1-bike-shack-ai-theme-2026-08-07` (**`#154876543170`**, unpublished), duplicated from the live theme. Live remains `#154833191106` — do not push to it.
 
 
+## 2026-08-07 — Theme naming convention adopted
+
+**Convention: `YYYY-MM-DD-<feature-slug>`**, matching the git branch that produced it.
+
+| Theme | ID | Contains |
+|---|---|---|
+| `2026-08-07-modern-grid` | `#154833191106` | original custom-modern-grid feature |
+| `2026-08-07-grid-gap-a11y` | `#154876543170` | + 14px gap, focus indicator fixes |
+
+**Why:** the previous `1-bike-shack-ai-theme-<date>` scheme collided the first time two themes were cut on the same day, and the name said *when* but not *what*. Date-first preserves chronological sorting; the slug traces the theme back to its branch. Dropped the `1-bike-shack-ai-theme` prefix as redundant — every theme in the library belongs to this store.
+
+**Do not encode role in the name** (no "LIVE", no "copy"). Shopify already shows `[live]` / `[unpublished]` badges, and the live role moves between theme records on every publish, so a role in the name goes stale immediately. Same reason the date must mean "when this theme was cut", not "when it was last touched".
+
+**`shopify theme rename -t <id> -n <name> -s <store>`** does this from the CLI. Renaming is metadata only — not code, not shopper-visible, fully reversible, safe on the live theme. **Theme IDs never change**, so renames break nothing.
+
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-project-log.md — v1.0
