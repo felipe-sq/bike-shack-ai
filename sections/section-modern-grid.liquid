@@ -1,0 +1,349 @@
+{% comment %}
+  Modern Grid — custom collection product grid.
+
+  Four columns on desktop (two on mobile), with columns 2 and 4 offset downward.
+  Cards use a notched silhouette that carves out space for the product title, and
+  reveal the product's second image on hover.
+
+  Renders the current `collection` object — the collection is inferred from the
+  template being viewed, so there is no collection picker. Intended for
+  `templates/collection.modern-grid.json`.
+
+  Filtering and sorting reuse Dawn's `facets` snippet and `facets.js` unmodified.
+{% endcomment %}
+
+{{ 'section-modern-grid.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  Only pull in the facets bundle when a facets control is actually on, per the
+  theme's convention of loading component assets conditionally.
+{%- endcomment -%}
+{%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+  {{ 'component-facets.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- style -%}
+  {%- comment -%}
+    The clip path is defined per section instance, so the reference has to be
+    section-scoped too rather than living in the stylesheet.
+  {%- endcomment -%}
+  .section-{{ section.id }}-padding .modern-grid-card__media {
+    clip-path: url(#ModernGridShape-{{ section.id }});
+  }
+
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- comment -%}
+  The section infers its collection from the template, so it has nothing to render
+  anywhere else. `enabled_on` already prevents it being added off a collection
+  template; this guard is belt-and-braces against a nil `collection`.
+{%- endcomment -%}
+{%- comment -%}
+  The card silhouette: a rounded rectangle with the bottom-right corner carved
+  away, leaving negative space for the product title. Authored at 407x411, which
+  is why the card is pinned to that ratio in CSS.
+{%- endcomment -%}
+{%- comment -%}
+  Widened from the reference path's `H263.329` to `H197.329`, taking the notch
+  from 35% to 51% of the card width. Measured in the browser: at 34% the title
+  clipped at every four-column width below ~1250px, because the notch scales with
+  the card while the type does not. Everything after that H is a relative arc or
+  line, so this single number is the whole change — the corner radii and the
+  diagonal angle are untouched.
+{%- endcomment -%}
+{%- assign card_path = 'M8 .5h390.89a7.5 7.5 0 0 1 7.5 7.5v356.983a7.5 7.5 0 0 1-7.5 7.5H197.329a23.502 23.502 0 0 0-18.375 8.849l-16.499 20.695a22.502 22.502 0 0 1-17.593 8.473H8A7.5 7.5 0 0 1 .5 403V8A7.5 7.5 0 0 1 8 .5Z' -%}
+
+{%- if collection != blank -%}
+  <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+    {%- comment -%}
+      One clip path for the whole section, following the `mask-arch.svg` precedent:
+      objectBoundingBox units with a scale transform normalising the 407x411 path
+      to 0-1, so it stretches to whatever size the card is.
+
+      It sits outside #ProductGridContainer deliberately — facets.js replaces that
+      element's innerHTML, and the definition has to outlive the swap.
+    {%- endcomment -%}
+    <svg class="modern-grid__defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath
+          id="ModernGridShape-{{ section.id }}"
+          clipPathUnits="objectBoundingBox"
+          transform="scale(0.0024570, 0.0024331)"
+        >
+          <path d="{{ card_path }}" />
+        </clipPath>
+      </defs>
+    </svg>
+
+    {%- paginate collection.products by section.settings.products_per_page -%}
+      {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+        <aside
+          aria-labelledby="verticalTitle"
+          class="facets-wrapper page-width{% unless section.settings.enable_filtering %} facets-wrapper--no-filters{% endunless %}"
+          id="main-collection-filters"
+          data-id="{{ section.id }}"
+        >
+          {%- render 'facets',
+            results: collection,
+            enable_filtering: section.settings.enable_filtering,
+            enable_sorting: section.settings.enable_sorting,
+            filter_type: section.settings.filter_type,
+            paginate: paginate
+          -%}
+        </aside>
+      {%- endif -%}
+
+      {%- comment -%}
+        `facets.js` reaches for #ProductGridContainer, a .collection inside it, and
+        #product-grid[data-id] with no null guards — a missing hook throws rather
+        than degrading. All three must therefore also exist in the empty state.
+      {%- endcomment -%}
+      <div id="ProductGridContainer">
+        {%- if collection.products.size == 0 -%}
+          <div class="collection collection--empty page-width" id="product-grid" data-id="{{ section.id }}">
+            <div class="title-wrapper center">
+              <h2 class="title title--primary">
+                {{ 'sections.collection_template.empty' | t -}}
+                <br>
+                {{
+                  'sections.collection_template.use_fewer_filters_html'
+                  | t: link: collection.url, class: 'underlined-link link'
+                }}
+              </h2>
+            </div>
+          </div>
+        {%- else -%}
+          <div class="collection page-width">
+            <ul
+              id="product-grid"
+              data-id="{{ section.id }}"
+              class="modern-grid"
+              role="list"
+            >
+              {%- for product in collection.products -%}
+                {%- liquid
+                  assign lazy_load = false
+                  if forloop.index > 4
+                    assign lazy_load = true
+                  endif
+
+                  # Split a trailing 4-digit year off the title so it can take the
+                  # accent colour, as the reference does. Anything else — no year,
+                  # a title that is only a year — falls through unchanged.
+                  assign title_name = product.title
+                  assign title_year = ''
+                  assign title_words = product.title | split: ' '
+                  assign last_word = title_words | last
+                  if title_words.size > 1 and last_word.size == 4
+                    assign year_test = last_word | times: 1
+                    if year_test >= 1900 and year_test <= 2200
+                      assign title_year = last_word
+                      assign title_name = product.title | remove_last: last_word | strip
+                    endif
+                  endif
+                -%}
+                <li class="modern-grid__item">
+                  <a
+                    class="modern-grid-card{% if product.media[1] != blank %} modern-grid-card--has-hover{% endif %}"
+                    href="{{ product.url }}"
+                  >
+                    <div class="modern-grid-card__media">
+                      {%- if product.featured_media -%}
+                        <img
+                          src="{{ product.featured_media | image_url: width: 533 }}"
+                          srcset="
+                            {%- if product.featured_media.width >= 165 -%}{{ product.featured_media | image_url: width: 165 }} 165w,{%- endif -%}
+                            {%- if product.featured_media.width >= 360 -%}{{ product.featured_media | image_url: width: 360 }} 360w,{%- endif -%}
+                            {%- if product.featured_media.width >= 533 -%}{{ product.featured_media | image_url: width: 533 }} 533w,{%- endif -%}
+                            {%- if product.featured_media.width >= 720 -%}{{ product.featured_media | image_url: width: 720 }} 720w,{%- endif -%}
+                            {%- if product.featured_media.width >= 940 -%}{{ product.featured_media | image_url: width: 940 }} 940w,{%- endif -%}
+                            {{ product.featured_media | image_url }} {{ product.featured_media.width }}w
+                          "
+                          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), calc((100vw - 35px) / 2)"
+                          alt=""
+                          width="{{ product.featured_media.width }}"
+                          height="{{ product.featured_media.height }}"
+                          class="modern-grid-card__image modern-grid-card__image--primary"
+                          {% if lazy_load %}
+                            loading="lazy"
+                          {% endif %}
+                        >
+                      {%- else -%}
+                        {{ 'product-apparel-2' | placeholder_svg_tag: 'modern-grid-card__image modern-grid-card__image--primary placeholder-svg' }}
+                      {%- endif -%}
+
+                      {%- comment -%}
+                        The lifestyle shot, revealed on hover behind a growing ellipse.
+
+                        The <source> is gated on the same `(hover: hover)` the CSS uses,
+                        so a device that can never show this image never downloads it.
+                        `loading="lazy"` alone is not enough: the image is laid out at
+                        full size inside the card and only hidden by a clip path, which
+                        is a paint operation the lazy-loading heuristic does not see —
+                        measured at three images and ~190KB fetched on a 390px viewport
+                        before this was added. On touch the <img> falls back to an inline
+                        1x1 GIF, which costs no request at all.
+                      {%- endcomment -%}
+                      {%- if product.media[1] != blank -%}
+                        <picture>
+                          <source
+                            media="(hover: hover)"
+                            srcset="
+                              {%- if product.media[1].width >= 165 -%}{{ product.media[1] | image_url: width: 165 }} 165w,{%- endif -%}
+                              {%- if product.media[1].width >= 360 -%}{{ product.media[1] | image_url: width: 360 }} 360w,{%- endif -%}
+                              {%- if product.media[1].width >= 533 -%}{{ product.media[1] | image_url: width: 533 }} 533w,{%- endif -%}
+                              {%- if product.media[1].width >= 720 -%}{{ product.media[1] | image_url: width: 720 }} 720w,{%- endif -%}
+                              {%- if product.media[1].width >= 940 -%}{{ product.media[1] | image_url: width: 940 }} 940w,{%- endif -%}
+                              {{ product.media[1] | image_url }} {{ product.media[1].width }}w
+                            "
+                            sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), calc((100vw - 35px) / 2)"
+                          >
+                          <img
+                            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                            alt=""
+                            width="{{ product.media[1].width }}"
+                            height="{{ product.media[1].height }}"
+                            class="modern-grid-card__image modern-grid-card__image--secondary"
+                            loading="lazy"
+                          >
+                        </picture>
+                      {%- endif -%}
+                    </div>
+
+                    {%- comment -%}
+                      Inlined per card rather than shared via <symbol>/<use>: the
+                      outline has to stretch with preserveAspectRatio="none", and
+                      that does not inherit reliably through a <use> reference.
+                      The repeated path costs almost nothing once gzipped.
+                    {%- endcomment -%}
+                    <svg
+                      class="modern-grid-card__outline"
+                      viewBox="0 0 407 411"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="{{ card_path }}" vector-effect="non-scaling-stroke" />
+                    </svg>
+
+                    <div class="modern-grid-card__label">
+                      <span class="modern-grid-card__title">{{ title_name | escape }}</span>
+                      {%- if title_year != blank -%}
+                        <span class="modern-grid-card__year">{{ title_year | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+
+            {%- if paginate.pages > 1 -%}
+              {%- render 'pagination', paginate: paginate, anchor: '' -%}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endpaginate -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.modern-grid.name",
+  "class": "section",
+  "enabled_on": {
+    "templates": ["collection"]
+  },
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 4,
+      "max": 24,
+      "step": 4,
+      "default": 12,
+      "label": "t:sections.main-collection-product-grid.settings.products_per_page.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-collection-product-grid.settings.header__1.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "default": true,
+      "label": "t:sections.main-collection-product-grid.settings.enable_filtering.label",
+      "info": "t:sections.main-collection-product-grid.settings.enable_filtering.info"
+    },
+    {
+      "type": "select",
+      "id": "filter_type",
+      "options": [
+        {
+          "value": "horizontal",
+          "label": "t:sections.main-collection-product-grid.settings.filter_type.options__1.label"
+        },
+        {
+          "value": "drawer",
+          "label": "t:sections.main-collection-product-grid.settings.filter_type.options__3.label"
+        }
+      ],
+      "default": "drawer",
+      "label": "t:sections.main-collection-product-grid.settings.filter_type.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "default": true,
+      "label": "t:sections.main-collection-product-grid.settings.enable_sorting.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.modern-grid.presets.name"
+    }
+  ]
+}
+{% endschema %}
