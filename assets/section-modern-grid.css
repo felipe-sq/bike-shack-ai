@@ -19,8 +19,8 @@
   /* Top of the carved band, where the outline's right-hand edge sits: 372.483 / 411. */
   --modern-grid-notch-top: 90.63%;
 
-  /* Left edge of the title, kept clear of the diagonal that ends at 64.7%. */
-  --modern-grid-notch-left: 66%;
+  /* Left edge of the title, kept clear of the notch corner at 48.5%. */
+  --modern-grid-notch-left: 50%;
 
   --modern-grid-gap: var(--grid-mobile-horizontal-spacing);
 
@@ -35,7 +35,21 @@
 @media screen and (min-width: 750px) {
   .modern-grid {
     --modern-grid-gap: var(--grid-desktop-horizontal-spacing);
+  }
+}
 
+/*
+ * Four columns only from 990px, not 750px.
+ *
+ * Dawn goes to four at 750 because its card titles wrap underneath the card, so
+ * a cramped column costs it nothing. Ours lives inside a fixed-width notch that
+ * scales with the card, and between 750 and 990 the cards are only 132-193px
+ * wide — narrow enough that even two-word titles clip. Two larger cards read
+ * better there than four cramped ones, and 990 is already one of the theme's two
+ * breakpoints, so this introduces no new one.
+ */
+@media screen and (min-width: 990px) {
+  .modern-grid {
     grid-template-columns: repeat(4, 1fr);
   }
 }
@@ -43,6 +57,16 @@
 .modern-grid__item {
   margin: 0;
   padding: 0;
+}
+
+/*
+ * facets.js adds .loading to the .collection wrapper while a filter request is in
+ * flight. Dawn styles that via template-collection.css, which this section does
+ * not load — so dim the grid here instead of pulling in the whole file.
+ */
+.collection.loading .modern-grid {
+  opacity: 0.4;
+  transition: opacity var(--duration-default) ease;
 }
 
 /* Card ------------------------------------------------------------------- */
@@ -195,7 +219,9 @@
 
 /* Stagger ---------------------------------------------------------------- */
 
-@media screen and (min-width: 750px) {
+/* Tied to the four-column breakpoint: nth-child(4n) only means "column 2 and 4"
+   once there are actually four columns. */
+@media screen and (min-width: 990px) {
   /*
    * Columns 2 and 4 drop by roughly a third of a card, measured off the approved
    * reference rather than the brief's "about half" estimate.

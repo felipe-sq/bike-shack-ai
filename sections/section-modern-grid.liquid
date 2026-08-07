@@ -55,7 +55,15 @@
   away, leaving negative space for the product title. Authored at 407x411, which
   is why the card is pinned to that ratio in CSS.
 {%- endcomment -%}
-{%- assign card_path = 'M8 .5h390.89a7.5 7.5 0 0 1 7.5 7.5v356.983a7.5 7.5 0 0 1-7.5 7.5H263.329a23.502 23.502 0 0 0-18.375 8.849l-16.499 20.695a22.502 22.502 0 0 1-17.593 8.473H8A7.5 7.5 0 0 1 .5 403V8A7.5 7.5 0 0 1 8 .5Z' -%}
+{%- comment -%}
+  Widened from the reference path's `H263.329` to `H197.329`, taking the notch
+  from 35% to 51% of the card width. Measured in the browser: at 34% the title
+  clipped at every four-column width below ~1250px, because the notch scales with
+  the card while the type does not. Everything after that H is a relative arc or
+  line, so this single number is the whole change — the corner radii and the
+  diagonal angle are untouched.
+{%- endcomment -%}
+{%- assign card_path = 'M8 .5h390.89a7.5 7.5 0 0 1 7.5 7.5v356.983a7.5 7.5 0 0 1-7.5 7.5H197.329a23.502 23.502 0 0 0-18.375 8.849l-16.499 20.695a22.502 22.502 0 0 1-17.593 8.473H8A7.5 7.5 0 0 1 .5 403V8A7.5 7.5 0 0 1 8 .5Z' -%}
 
 {%- if collection != blank -%}
   <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
