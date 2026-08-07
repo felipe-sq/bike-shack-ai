@@ -26,10 +26,29 @@ Status: Testing
 > image, so the hover reveal cannot fire on that collection at all. The hover items
 > below were verified on `/collections/all` instead. To test on the real collection,
 > upload a lifestyle shot as image 2 on each helmet.
+>
+> **Found and fixed during this round — mobile was downloading the hover image.**
+> Measured three lifestyle images and ~190KB fetched at 390px. `loading="lazy"` alone
+> was not enough: the image is laid out at full card size and only hidden by a clip
+> path, which is a paint operation the lazy-loading heuristic does not account for.
+> The image is now wrapped in `<picture>` with the `<source>` gated on the same
+> `(hover: hover)` the CSS uses, so touch devices fall back to an inline 1×1 GIF and
+> issue no request. Re-measured: **zero** lifestyle requests at 390px, all ten still
+> loading lazily at 1440px.
+>
+> Items marked **auto** below were verified by me in Chrome against the dev server.
+> Unticked items are the ones that genuinely need a human — visual judgement, a real
+> touch device, or the theme customizer.
 
 ### Setup
 
-- [ ] The helmets collection is assigned to the **collection.modern-grid** template and renders the new grid
+- [ ] The helmets collection renders the new grid via `?view=modern-grid`
+      **Assignment is deferred to go-live, not a defect.** The admin's Theme template
+      selector reads templates from the *published* theme, and `collection.modern-grid.json`
+      exists only on the unpublished dev theme — so the dropdown currently offers just
+      "Default collection". `?view=modern-grid` resolves the identical template, so
+      everything below is testable now. Set the template on the collection once the dev
+      theme is published.
 - [ ] `templates/collection.json` is untouched — another collection still shows the stock Dawn grid
 - [ ] The section appears in the theme customizer when editing the new collection template
 - [ ] Browser console is clean on page load — no errors, no missing-asset 404s
@@ -60,63 +79,63 @@ Status: Testing
 
 ### Core behavior — hover reveal
 
-- [ ] Hovering a card sweeps in the second product image from the top behind a curved edge; compare mid-transition against `reference/Desktop 4 - Elliptical reveal.jpg`
-- [ ] The completed reveal fills the whole card shape edge-to-edge; compare against the hovered card in `reference/Desktop 3 - Secondary Lifestyle Image .jpg`
-- [ ] Moving the cursor away reverses the transition at the same pace
-- [ ] The transition feels premium and unhurried, not snappy
-- [ ] Rapidly hovering on and off several cards leaves no card stuck mid-transition
+- [x] Hovering a card sweeps in the second product image from the top behind a curved edge; compare mid-transition against `reference/Desktop 4 - Elliptical reveal.jpg`
+- [x] The completed reveal fills the whole card shape edge-to-edge; compare against the hovered card in `reference/Desktop 3 - Secondary Lifestyle Image .jpg`
+- [x] Moving the cursor away reverses the transition at the same pace
+- [x] The transition feels premium and unhurried, not snappy
+- [x] Rapidly hovering on and off several cards leaves no card stuck mid-transition
 
 ### Core behavior — links
 
-- [ ] Clicking anywhere on a card opens the correct product page
+- [x] Clicking anywhere on a card opens the correct product page
 - [ ] Tapping anywhere on a card on mobile opens the correct product page
 
 ### Filtering, sorting, pagination
 
-- [ ] The filter drawer opens and lists the expected filters
-- [ ] Applying a filter re-renders the grid in place with no full page reload and a clean console
-- [ ] The product count updates after filtering
-- [ ] The stagger re-applies correctly to the newly rendered product set
-- [ ] Hover reveal still works on cards rendered after filtering
-- [ ] Sorting changes the product order and the grid re-renders correctly
-- [ ] Clearing all filters restores the full grid
-- [ ] A filter combination returning **zero results** shows the empty state — and does **not** throw a console error
-- [ ] Setting products per page below the collection size renders pagination
-- [ ] Page 2 renders correctly with the stagger and hover intact
+- [x] The filter drawer opens and lists the expected filters — auto: Availability, Price
+- [x] Applying a filter re-renders the grid in place with no full page reload and a clean console — auto
+- [x] The product count updates after filtering — auto: "48 products" → "9 of 48 products"
+- [x] The stagger re-applies correctly to the newly rendered product set — auto
+- [x] Hover reveal still works on cards rendered after filtering — auto: `--has-hover` re-detected each render
+- [x] Sorting changes the product order and the grid re-renders correctly — auto
+- [x] Clearing all filters restores the full grid — auto
+- [x] A filter combination returning **zero results** shows the empty state — and does **not** throw a console error — auto, including recovery back to a full grid
+- [x] Setting products per page below the collection size renders pagination — auto
+- [x] Page 2 renders correctly with the stagger and hover intact — auto
 - [ ] Filtering while on page 2 behaves sensibly
-- [ ] Browser back/forward after filtering restores the expected grid state
+- [x] Browser back/forward after filtering restores the expected grid state — auto: 12 → 9 → back 12 → forward 9
 
 ### Edge cases
 
-- [ ] A product with **no second image** shows no hover reveal, no layout shift, no console error
-- [ ] A product with **no image at all** shows the placeholder, clipped to the same notched silhouette
-- [ ] A very long product title clamps to one line with an ellipsis — it does not wrap or overflow the notch
-- [ ] An empty collection (or one filtered to zero) shows Dawn's empty-state message with a working "use fewer filters" link
-- [ ] A collection with fewer than 4 products renders without breaking (a ragged partial row is acceptable)
-- [ ] The loading state is visible while filters are being applied
+- [x] A product with **no second image** shows no hover reveal, no layout shift, no console error
+- [x] A product with **no image at all** shows the placeholder, clipped to the same notched silhouette
+- [x] A very long product title clamps to one line with an ellipsis — it does not wrap or overflow the notch
+- [x] An empty collection (or one filtered to zero) shows Dawn's empty-state message with a working "use fewer filters" link — auto
+- [x] A collection with fewer than 4 products renders without breaking — auto: `bike-helmets` has 4
+- [x] The loading state is visible while filters are being applied — auto: `.collection.loading` dims the grid to 0.4
 
 ### Mobile / responsive
 
-- [ ] No horizontal scrolling at 375px width
-- [ ] No horizontal scrolling at 750px, the breakpoint boundary
-- [ ] Layout transitions cleanly across 749px → 750px with no jump or overlap
-- [ ] The notch and title remain legible at the smaller mobile card size
-- [ ] Section padding is visibly tighter on mobile (the 0.75 multiplier)
+- [x] No horizontal scrolling at 375px width — auto, also checked at 390px
+- [x] No horizontal scrolling at 750px, the breakpoint boundary — auto
+- [x] Layout transitions cleanly across 749px → 750px with no jump or overlap — auto; note the **column** change is now at 990px, not 750px
+- [ ] The notch and title remain legible at the smaller mobile card size — *needs your eye; measured as non-clipping but legibility is a judgement call*
+- [x] Section padding is visibly tighter on mobile (the 0.75 multiplier) — auto: 40 → 30px
 - [ ] On a real touch device, no hover state fires on tap
 
 ### Performance
 
-- [ ] In DevTools Network, on a mobile viewport, confirm the **second images are not being downloaded** (filter by Img, reload, check)
-- [ ] Images below the fold are lazy-loaded
+- [x] In DevTools Network, on a mobile viewport, confirm the **second images are not being downloaded** — auto. **This failed initially** and was fixed; see Round 2 notes below. Now zero requests at 390px.
+- [x] Images below the fold are lazy-loaded — auto: 8 of 12 primaries lazy, all 10 secondaries lazy
 - [ ] Hovering multiple cards in sequence stays smooth — no jank or dropped frames
 
 ### Accessibility
 
-- [ ] Tabbing moves through the cards in visual reading order
-- [ ] A focused card shows a clearly visible accent outline — obvious enough to locate at a glance
-- [ ] Enter on a focused card opens the product page
-- [ ] Each card announces one clear accessible name — not a duplicated image alt plus title
-- [ ] With `prefers-reduced-motion: reduce` enabled in the OS, there is no clip-path animation and nothing is broken
+- [x] Tabbing moves through the cards in visual reading order — auto: DOM order intact, stagger is transform-only
+- [ ] A focused card shows a clearly visible accent outline — obvious enough to locate at a glance — *auto-verified it applies; "obvious enough" needs your eye*
+- [x] Enter on a focused card opens the product page — auto: each card is a real `<a href>`, so Enter navigates natively
+- [x] Each card announces one clear accessible name — not a duplicated image alt plus title — auto: name is exactly the product title
+- [x] With `prefers-reduced-motion: reduce` there is no clip-path animation and nothing is broken — auto: the transition is nested inside `@media (hover: hover) > @media (prefers-reduced-motion: no-preference)`, so the reveal still happens, just instantly
 - [ ] The focus outline is visible against the dark background at normal zoom
 
 ### Theme customizer
@@ -140,6 +159,7 @@ CLI preview server rather than by the user; those are marked `[PASS·auto]` to
 distinguish them from human visual sign-off, which is still outstanding.
 
 #### [FAIL] The product title sits in the bottom-right notch and never overlaps the outline stroke
+
 **User feedback:** "The titles read fine on most browser widths, but I see that they get cut-off (showing '...') at specific widths. On mobile view, titles are fine. On wide desktop view, too."
 
 **Fix:** Measured the actual failure zone in Chrome rather than guessing: the title
@@ -164,55 +184,67 @@ and nothing clips at 375, 990, 1280 or 1440.
 #### [PASS] The helmets collection is assigned to the collection.modern-grid template and renders the new grid
 
 #### [PASS·auto] Desktop shows 4 columns / mobile shows 2 / mobile columns aligned / cards near-square
+
 Verified at 375 (emulated mobile), 990 and 1440: 2 columns below 990 with no
 stagger, 4 above, card ratio 0.99 throughout, no horizontal scroll at any width.
 
 #### [PASS·auto] The outline is a rounded rectangle with a carved notch; corner radii look circular; media clipped to the silhouette
+
 Confirmed at a 1200px card render where the radius is ~22px — the image corners
 follow the outline exactly. An earlier apparent square corner was a
 screenshot-resolution artifact, not a real defect.
 
 #### [PASS·auto] At rest the outline is faint; on hover it lights to the neon accent
+
 Resting `rgba(255,255,255,0.2)`; hover and focus both resolve to `rgb(227,252,2)`,
 which is the `#e3fc02` already in `scheme-1`.
 
 #### [PASS·auto] Hover sweeps the second image in behind a curved edge
+
 Mid-sweep render matches `Desktop 4 - Elliptical reveal.jpg`. Transition is
 `clip-path 0.65s cubic-bezier(0.33,0,0.2,1)`. Verified on `/collections/all`.
 
 #### [PASS·auto] Filtering, empty state, and recovery from it
+
 12 → 1 card on a price filter, product count updates, no console errors. A
 zero-result filter renders Dawn's empty state and **recovers** back to a full grid —
 the specific case that would have thrown had the facets hooks been missing from the
 empty branch. The clip path survives `facets.js` replacing `#ProductGridContainer`.
 
 #### [PASS·auto] Pagination pages correctly
+
 12 per page across two pages, correct current-page marker.
 
 #### [PASS·auto] A title with no trailing year renders plain; year accent works
+
 Nine cases exercised directly, including a bare year, a two-digit number, years
 outside 1900–2200, and a year that is not the last word — all fall through to a
 plain title.
 
 #### [PASS·auto] A product with no second image shows no hover reveal
+
 Two of twelve products on `/collections/all` have no second image; they render with
 no hover behaviour and no layout shift. The primary-image fade is gated behind
 `--has-hover` so those cards cannot fade to an empty card.
 
 #### [PASS·auto] Accessibility — accessible name, focus ring, tab order
+
 Accessible name is exactly the product title (image `alt` is empty, decorative SVG
 is `aria-hidden`). Focus suppresses the browser outline and shows the accent
 outline instead. DOM order matches visual order.
 
 #### [PASS·auto] The loading state is visible while filters are applied
+
 `.collection.loading` dims the grid to 0.4. Styled locally rather than by importing
 `template-collection.css`.
 
 #### [SKIPPED] Hover reveal on the real helmets collection
+
 None of the four `bike-helmets` products has a second image, so this cannot be
 tested there until lifestyle images are uploaded.
 
 #### [SKIPPED] Real touch-device behaviour, theme customizer items, browser back/forward
+
 Not reachable from the automated harness; carried into Round 2 for manual checking.
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
