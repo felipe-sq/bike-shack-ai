@@ -47,7 +47,28 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Open questions (non-blocking):** expected size of the helmet range — layout degrades past ~24 products; whether lifestyle photography is a key selling point, since touch users never see it.
 
-**To validate at planning time:** whether `"enabled_on": {"templates": ["collection"]}` coexists cleanly with `presets` in section schema. This deviates from the project default that sections be usable everywhere — justified here because the section infers its collection and can't work off a collection template.
+**To validate at planning time:** whether `"enabled_on": {"templates": ["collection"]}` coexists cleanly with `presets` in section schema. This deviates from the project default that sections be usable everywhere — justified here because the section infers its collection and can't work off a collection template. → **Resolved 2026-08-07, see below.**
+
+## 2026-08-07 — Planned "custom-modern-grid" implementation (Phase 2 complete)
+
+**What happened:** Ran `/plan-feature-implemenation`. Wrote `OUTPUT-implementation-plan.md` (9 build steps) and `OUTPUT-qa-debugging.md` (Round 1) in `.claude/features/feature-custom-modern-grid/`. Verified every integration point against the actual code and all six reference screenshots — no code written yet.
+
+**Resolved the open question from scoping:** `enabled_on` and `presets` **do** coexist. `sections/email-signup-banner.liquid:392` pairs `presets` with `"enabled_on": {"templates": ["password"]}`. Still unverified: whether `templates: ["collection"]` matches a *suffixed* template (`collection.modern-grid`). Expected to, since `enabled_on` matches template type — Build Step 1's verify catches it, fallback is dropping `enabled_on`.
+
+**Decisions changed from the scoped spec:**
+- **No `assets/modern-grid.js`.** Every behaviour is CSS or Liquid: hover reveal (`:hover`), focus ring (`:focus-visible`), stagger (`nth-child`), filtering (Dawn's `facets.js`), year accent (Liquid `remove_last`). Shipping an empty web component would be pure overhead. Confirmed with the user.
+- **Stagger is 36%, not ~50%.** Measured from `Desktop 1 - Grid.jpg` (card ≈471px, offset ≈168px). Brief's "about half a card" was an estimate.
+- **Stagger must use `translateY` + a `margin-bottom` compensation on the grid**, not padding offsetting. Reference row pitch is `card + gap` with rows genuinely overlapping; padding would inflate it to `card + offset + gap`.
+
+**Findings worth remembering beyond this feature:**
+- **`facets.js` has no null guards** on its three hooks (`#ProductGridContainer` L83, `.collection` L41, `#product-grid[data-id]` L248) — a missing hook *throws*, it does not degrade. Critically, they must exist in the **empty state** too, which is why Dawn puts `id="product-grid" data-id` on the empty-state div. Any future custom grid must replicate this.
+- **Dawn's `.grid` is flexbox with percentage widths**, not CSS Grid, despite the name (`base.css:879`). Don't assume grid semantics when reusing its classes.
+- `--duration-long` is 500ms (`base.css:584`).
+- **The notch in the reference silhouette is bottom-*right***, not bottom-left: the path's right-side bottom edge sits at 90.6% height while the left runs to 99.9%, so a tab extends down on the left and the title occupies the carved space to its right.
+
+**Risk flagged, decision deferred by agreement:** staying clear of the notch diagonal leaves the title only **~34% of card width**. Fine for the reference's one-word labels, bad for real titles like "Fox Proframe RS Full Face Helmet". Build Step 5 with the supplied path as-is, assess against the real catalogue, then decide whether to widen the notch by moving the diagonal (two numbers in the path, preserving the silhouette language).
+
+**Also load-bearing:** the card's `aspect-ratio: 407 / 411` must not be removed or exposed as a setting — `preserveAspectRatio="none"` would distort the 7.5-unit corner radii into visible ellipses at any other ratio.
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
