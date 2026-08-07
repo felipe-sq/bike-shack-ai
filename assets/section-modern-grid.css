@@ -1,6 +1,218 @@
 /*
  * Modern Grid — custom collection product grid.
  *
- * Layout, card silhouette, notch title and hover reveal.
- * Styles land here across build steps 3-8.
+ * Four columns on desktop, two on mobile. Cards use a notched silhouette that
+ * carves space out of the bottom-right corner for the product title, and reveal
+ * the product's second image on hover.
+ *
+ * The silhouette geometry below is derived from the 407x411 outline path and is
+ * shared by the outline SVG, the media clip path and the title that sits in the
+ * carved band — keeping them as custom properties stops the three drifting apart.
  */
+
+.modern-grid {
+  /* Card aspect ratio. Load-bearing: the outline SVG scales with
+     preserveAspectRatio="none", so a non-square card would visibly stretch the
+     7.5-unit corner radii into ellipses. */
+  --modern-grid-card-ratio: 407 / 411;
+
+  /* Top of the carved band, where the outline's right-hand edge sits: 372.483 / 411. */
+  --modern-grid-notch-top: 90.63%;
+
+  /* Left edge of the title, kept clear of the diagonal that ends at 64.7%. */
+  --modern-grid-notch-left: 66%;
+
+  --modern-grid-gap: var(--grid-mobile-horizontal-spacing);
+
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--modern-grid-gap);
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media screen and (min-width: 750px) {
+  .modern-grid {
+    --modern-grid-gap: var(--grid-desktop-horizontal-spacing);
+
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.modern-grid__item {
+  margin: 0;
+  padding: 0;
+}
+
+/* Card ------------------------------------------------------------------- */
+
+.modern-grid-card {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--modern-grid-card-ratio);
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+}
+
+.modern-grid-card__media {
+  position: absolute;
+  inset: 0;
+}
+
+.modern-grid-card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * The product shot is contained rather than cropped, floating clear of the
+ * edges. The heavier bottom padding lifts it out of the carved title band.
+ */
+.modern-grid-card__image--primary {
+  padding: 12% 12% 18%;
+  object-fit: contain;
+}
+
+.modern-grid-card__media .placeholder-svg {
+  padding: 12% 12% 18%;
+  background: none;
+}
+
+/* Outline ---------------------------------------------------------------- */
+
+/*
+ * Drawn on top of the media, tracing the same silhouette the media is clipped to.
+ * Colour is inherited from the card, so hover and focus only have to change
+ * `color`. overflow is visible because the path is inset half a stroke width and
+ * would otherwise be shaved by the SVG viewport.
+ */
+.modern-grid-card__outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: rgba(var(--color-foreground), 0.2);
+  pointer-events: none;
+}
+
+.modern-grid-card__outline path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  transition: stroke var(--duration-default) ease;
+}
+
+.modern-grid-card:hover .modern-grid-card__outline,
+.modern-grid-card:focus-visible .modern-grid-card__outline {
+  color: rgb(var(--color-button));
+}
+
+/* The accent outline is the focus indicator, so suppress the browser default. */
+.modern-grid-card:focus-visible {
+  outline: none;
+}
+
+/* Title in the notch ----------------------------------------------------- */
+
+.modern-grid-card__label {
+  position: absolute;
+  inset: var(--modern-grid-notch-top) 0 0 var(--modern-grid-notch-left);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-right: 0.4rem;
+}
+
+.modern-grid-card__title {
+  /* min-width is what lets the ellipsis engage inside a flex row. */
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.02rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A trailing year in the product title, picked out in the accent colour. */
+.modern-grid-card__year {
+  flex-shrink: 0;
+  color: rgb(var(--color-button));
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.02rem;
+}
+
+@media screen and (min-width: 990px) {
+  .modern-grid-card__title,
+  .modern-grid-card__year {
+    font-size: 1.4rem;
+  }
+}
+
+/* Hover reveal ----------------------------------------------------------- */
+
+/*
+ * The lifestyle shot fills the whole silhouette rather than floating inside it,
+ * and is hidden by an ellipse collapsed to zero height against the top edge.
+ * Growing that ellipse sweeps the image down behind a curved leading edge.
+ */
+.modern-grid-card__image--secondary {
+  clip-path: ellipse(140% 0% at 50% 0%);
+  object-fit: cover;
+}
+
+@media (hover: hover) {
+  .modern-grid-card:hover .modern-grid-card__image--secondary,
+  .modern-grid-card:focus-visible .modern-grid-card__image--secondary {
+    clip-path: ellipse(140% 140% at 50% 0%);
+  }
+
+  /*
+   * Only fade the product shot out on cards that actually have something to
+   * reveal — otherwise hovering a single-image product would fade it to nothing.
+   */
+  .modern-grid-card--has-hover:hover .modern-grid-card__image--primary,
+  .modern-grid-card--has-hover:focus-visible .modern-grid-card__image--primary {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .modern-grid-card__image--secondary {
+      transition: clip-path 650ms cubic-bezier(0.33, 0, 0.2, 1);
+    }
+
+    .modern-grid-card__image--primary {
+      transition: opacity var(--duration-default) ease;
+    }
+  }
+}
+
+/* Stagger ---------------------------------------------------------------- */
+
+@media screen and (min-width: 750px) {
+  /*
+   * Columns 2 and 4 drop by roughly a third of a card, measured off the approved
+   * reference rather than the brief's "about half" estimate.
+   *
+   * The transform overflows the grid box, so the same offset is added back as
+   * bottom margin or it would sit on top of the pagination. A percentage margin
+   * resolves against the containing block's width, and (100% - 3 gaps) / 4 is
+   * exactly one card wide — which is one card tall too, the card being square.
+   */
+  .modern-grid {
+    --modern-grid-stagger: 0.36;
+
+    margin-bottom: calc(2rem + var(--modern-grid-stagger) * (100% - 3 * var(--modern-grid-gap)) / 4);
+  }
+
+  .modern-grid__item:nth-child(4n + 2),
+  .modern-grid__item:nth-child(4n) {
+    transform: translateY(calc(var(--modern-grid-stagger) * 100%));
+  }
+}

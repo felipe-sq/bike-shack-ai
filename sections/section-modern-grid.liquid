@@ -24,6 +24,14 @@
 {%- endif -%}
 
 {%- style -%}
+  {%- comment -%}
+    The clip path is defined per section instance, so the reference has to be
+    section-scoped too rather than living in the stylesheet.
+  {%- endcomment -%}
+  .section-{{ section.id }}-padding .modern-grid-card__media {
+    clip-path: url(#ModernGridShape-{{ section.id }});
+  }
+
   .section-{{ section.id }}-padding {
     padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
     padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
@@ -42,8 +50,35 @@
   anywhere else. `enabled_on` already prevents it being added off a collection
   template; this guard is belt-and-braces against a nil `collection`.
 {%- endcomment -%}
+{%- comment -%}
+  The card silhouette: a rounded rectangle with the bottom-right corner carved
+  away, leaving negative space for the product title. Authored at 407x411, which
+  is why the card is pinned to that ratio in CSS.
+{%- endcomment -%}
+{%- assign card_path = 'M8 .5h390.89a7.5 7.5 0 0 1 7.5 7.5v356.983a7.5 7.5 0 0 1-7.5 7.5H263.329a23.502 23.502 0 0 0-18.375 8.849l-16.499 20.695a22.502 22.502 0 0 1-17.593 8.473H8A7.5 7.5 0 0 1 .5 403V8A7.5 7.5 0 0 1 8 .5Z' -%}
+
 {%- if collection != blank -%}
   <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+    {%- comment -%}
+      One clip path for the whole section, following the `mask-arch.svg` precedent:
+      objectBoundingBox units with a scale transform normalising the 407x411 path
+      to 0-1, so it stretches to whatever size the card is.
+
+      It sits outside #ProductGridContainer deliberately — facets.js replaces that
+      element's innerHTML, and the definition has to outlive the swap.
+    {%- endcomment -%}
+    <svg class="modern-grid__defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath
+          id="ModernGridShape-{{ section.id }}"
+          clipPathUnits="objectBoundingBox"
+          transform="scale(0.0024570, 0.0024331)"
+        >
+          <path d="{{ card_path }}" />
+        </clipPath>
+      </defs>
+    </svg>
+
     {%- paginate collection.products by section.settings.products_per_page -%}
       {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
         <aside
@@ -95,9 +130,27 @@
                   if forloop.index > 4
                     assign lazy_load = true
                   endif
+
+                  # Split a trailing 4-digit year off the title so it can take the
+                  # accent colour, as the reference does. Anything else — no year,
+                  # a title that is only a year — falls through unchanged.
+                  assign title_name = product.title
+                  assign title_year = ''
+                  assign title_words = product.title | split: ' '
+                  assign last_word = title_words | last
+                  if title_words.size > 1 and last_word.size == 4
+                    assign year_test = last_word | times: 1
+                    if year_test >= 1900 and year_test <= 2200
+                      assign title_year = last_word
+                      assign title_name = product.title | remove_last: last_word | strip
+                    endif
+                  endif
                 -%}
                 <li class="modern-grid__item">
-                  <a class="modern-grid-card" href="{{ product.url }}">
+                  <a
+                    class="modern-grid-card{% if product.media[1] != blank %} modern-grid-card--has-hover{% endif %}"
+                    href="{{ product.url }}"
+                  >
                     <div class="modern-grid-card__media">
                       {%- if product.featured_media -%}
                         <img
@@ -122,10 +175,54 @@
                       {%- else -%}
                         {{ 'product-apparel-2' | placeholder_svg_tag: 'modern-grid-card__image modern-grid-card__image--primary placeholder-svg' }}
                       {%- endif -%}
+
+                      {%- comment -%}
+                        The lifestyle shot, revealed on hover behind a growing
+                        ellipse. Always lazy — it is never visible on load, and on
+                        touch devices it is never visible at all.
+                      {%- endcomment -%}
+                      {%- if product.media[1] != blank -%}
+                        <img
+                          src="{{ product.media[1] | image_url: width: 533 }}"
+                          srcset="
+                            {%- if product.media[1].width >= 165 -%}{{ product.media[1] | image_url: width: 165 }} 165w,{%- endif -%}
+                            {%- if product.media[1].width >= 360 -%}{{ product.media[1] | image_url: width: 360 }} 360w,{%- endif -%}
+                            {%- if product.media[1].width >= 533 -%}{{ product.media[1] | image_url: width: 533 }} 533w,{%- endif -%}
+                            {%- if product.media[1].width >= 720 -%}{{ product.media[1] | image_url: width: 720 }} 720w,{%- endif -%}
+                            {%- if product.media[1].width >= 940 -%}{{ product.media[1] | image_url: width: 940 }} 940w,{%- endif -%}
+                            {{ product.media[1] | image_url }} {{ product.media[1].width }}w
+                          "
+                          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 750px) calc((100vw - 130px) / 4), calc((100vw - 35px) / 2)"
+                          alt=""
+                          width="{{ product.media[1].width }}"
+                          height="{{ product.media[1].height }}"
+                          class="modern-grid-card__image modern-grid-card__image--secondary"
+                          loading="lazy"
+                        >
+                      {%- endif -%}
                     </div>
 
+                    {%- comment -%}
+                      Inlined per card rather than shared via <symbol>/<use>: the
+                      outline has to stretch with preserveAspectRatio="none", and
+                      that does not inherit reliably through a <use> reference.
+                      The repeated path costs almost nothing once gzipped.
+                    {%- endcomment -%}
+                    <svg
+                      class="modern-grid-card__outline"
+                      viewBox="0 0 407 411"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="{{ card_path }}" vector-effect="non-scaling-stroke" />
+                    </svg>
+
                     <div class="modern-grid-card__label">
-                      <span class="modern-grid-card__title">{{ product.title | escape }}</span>
+                      <span class="modern-grid-card__title">{{ title_name | escape }}</span>
+                      {%- if title_year != blank -%}
+                        <span class="modern-grid-card__year">{{ title_year | escape }}</span>
+                      {%- endif -%}
                     </div>
                   </a>
                 </li>
