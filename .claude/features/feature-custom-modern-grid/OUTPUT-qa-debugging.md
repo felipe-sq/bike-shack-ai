@@ -290,6 +290,46 @@ tested there until lifestyle images are uploaded.
 
 Not reachable from the automated harness; carried into Round 2 for manual checking.
 
+## Post-Launch Changes (2026-08-07, after Round 2 passed)
+
+Made on branch `feature/modern-grid-gap`, verified on dev theme `#154876543170`.
+Round 2's checklist above is unchanged and still stands.
+
+#### [CHANGED] Card gap tightened to match the reference
+**Why:** the gap was left on Dawn's 40px as a deliberate open question at close-out;
+the user asked to revisit it against the reference images.
+**Change:** `--modern-grid-gap` moved off Dawn's `--grid-*-horizontal-spacing` to a flat
+`14px`, and the 750px mobile-halving override was deleted as redundant. Re-measured from
+the approved references: desktop 16px gutters on 477px cards (3.35% of card width),
+mobile 14px on 182px cards (7.70%) — both ≈14px at our 1600px page width.
+**Trade-off accepted:** the theme-wide "grid spacing" setting no longer affects this
+section. Deliberate — a global slider should not be able to break a bespoke layout.
+
+#### [FAIL → FIXED] Focus indicator drew a rectangle around a notched card
+**User feedback:** reported as "cannot reach the cards via keyboard" in Safari.
+**Root cause of the reported symptom — not a defect:** macOS Safari omits *links* from the
+Tab sequence unless "Press Tab to highlight each item on a webpage" is enabled. The cards
+are `<a href>` and were always focusable; confirmed by the user that `Option+Tab` reaches
+them. VoiceOver was never affected — it navigates with VO keys, not Tab.
+**Two real defects found while investigating, both fixed:**
+1. Dawn's `*:focus-visible` (`base.css:718`) sets `outline` *and* `box-shadow`. The section
+   suppressed only `outline`, so a rectangular ring was painted around a card whose visible
+   edge is notched. Now both are suppressed and the neon silhouette is the indicator.
+2. Focus and hover were pixel-identical (both a 1.5px recolour). Focus now thickens the
+   stroke to 3px — 1.5px is under the 2px perimeter WCAG 2.2 SC 2.4.11 requires. Contrast
+   was already well past 3:1, so thickness was the only failing dimension.
+
+#### Verified
+- Chrome: real Tab press lands on the first card (position 22 of 51 focusable elements),
+  `:focus-visible` matches, neon indicator traces the silhouette with no rectangular ring.
+- Safari: confirmed by user via `Option+Tab`.
+
+#### Not re-tested after these changes
+The tighter gap alters layout at every breakpoint. Round 2's title-truncation and
+stagger checks were done at 40px gaps and have **not** been repeated at 14px. Worth a
+re-check at the 990px and ~1250px widths where titles previously clipped.
+
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-qa-debugging.md — v1.0

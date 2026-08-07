@@ -22,7 +22,23 @@
   /* Left edge of the title, kept clear of the notch corner at 48.5%. */
   --modern-grid-notch-left: 50%;
 
-  --modern-grid-gap: var(--grid-mobile-horizontal-spacing);
+  /*
+   * Deliberately NOT Dawn's --grid-*-horizontal-spacing (40px desktop / 20px
+   * mobile). The notched silhouette reads as one connected system only when the
+   * cards nearly touch; at Dawn's 40px they float as separate tiles and the
+   * effect is lost. Measured off the approved references:
+   *
+   *   desktop  16px gutters on 477px cards  = 3.35% of card width
+   *   mobile   14px gutters on 182px cards  = 7.70% of card width
+   *
+   * At our 1600px page width both ratios resolve to ~14px, so one value serves
+   * both breakpoints and the old mobile-halving override is gone. Dawn's 40px
+   * would be 10.8% here — roughly three times the reference.
+   *
+   * Single point of control: the stagger's margin-bottom below is derived from
+   * this, so changing it keeps the layout self-consistent.
+   */
+  --modern-grid-gap: 14px;
 
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -30,12 +46,6 @@
   margin: 0 0 2rem;
   padding: 0;
   list-style: none;
-}
-
-@media screen and (min-width: 750px) {
-  .modern-grid {
-    --modern-grid-gap: var(--grid-desktop-horizontal-spacing);
-  }
 }
 
 /*
@@ -135,9 +145,29 @@
   color: rgb(var(--color-button));
 }
 
-/* The accent outline is the focus indicator, so suppress the browser default. */
+/*
+ * The accent silhouette is the focus indicator, so suppress the browser default.
+ *
+ * `box-shadow` has to go too, not just `outline`: Dawn's `*:focus-visible`
+ * (base.css:718) sets both, and the box-shadow was still painting a *rectangular*
+ * ring around a card whose visible edge is notched — it ignored the silhouette
+ * entirely and read as a rendering bug.
+ */
 .modern-grid-card:focus-visible {
   outline: none;
+  box-shadow: none;
+}
+
+/*
+ * Focus thickens the stroke as well as recolouring it, for two reasons:
+ * hover and focus were previously pixel-identical, so a keyboard user had no
+ * distinct affordance; and 1.5px (rendered exactly, the path is
+ * non-scaling-stroke) is under the 2px perimeter WCAG 2.2 SC 2.4.11 asks for.
+ * The neon on the dark card is far past the 3:1 contrast minimum, so thickness
+ * was the only failing dimension.
+ */
+.modern-grid-card:focus-visible .modern-grid-card__outline path {
+  stroke-width: 3px;
 }
 
 /* Title in the notch ----------------------------------------------------- */

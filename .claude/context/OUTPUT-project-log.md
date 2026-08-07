@@ -95,7 +95,7 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Risk flagged to user:** none of the four `bike-helmets` products has a second image, so the hover reveal — the feature's headline effect — cannot fire on the real collection until lifestyle shots are uploaded as image 2.
 
-**Open question carried forward:** the grid gap uses Dawn's 40px spacing variables, but the reference's gaps are roughly 3.6% of card width versus ~12% here — the reference grid is visibly denser. Left on theme convention deliberately; tunable via `--modern-grid-gap`.
+**Open question carried forward:** the grid gap uses Dawn's 40px spacing variables, but the reference's gaps are roughly 3.6% of card width versus ~12% here — the reference grid is visibly denser. Left on theme convention deliberately; tunable via `--modern-grid-gap`. **→ Resolved 2026-08-07, see below.**
 
 ## 2026-08-07 — "custom-modern-grid" QA passed, feature complete
 
@@ -130,7 +130,35 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Method worth reusing before any `theme push`:** pull the target theme into a scratch dir and diff it against the repo first. A blind `theme push` overwrites `config/settings_data.json` and template JSON, silently discarding any theme-editor changes made on that theme. Note when diffing that remote copies carry an auto-generated comment header and are pretty-printed while the repo stores minified JSON — compare *parsed* JSON, not raw text, or every JSON file reads as a false positive.
 
+**Went live 2026-08-07:** user renamed `#154833191106` to `1-bike-shack-ai-theme-2026-08-07` and published it. **`#154833191106` is now the LIVE theme — stop targeting it with `theme push`/`dev`.** The previous live theme `#154044203202` is unpublished and is the rollback. Preview work now goes through the CLI development theme (`#154864844994`, created by a bare `shopify theme dev` with no `--theme` flag), which never touches the live theme.
+
 **Risk to watch:** step 2 publishes over the current live theme (`#154044203202`). That is the "never edit the live/published theme" line, so it needs deliberate approval each time — and the live theme should stay recoverable (it is still its own unpublished-able theme record, so rollback is a re-publish, not a restore).
+
+## 2026-08-07 — Modern grid: tightened the card gap to match the reference
+
+**What happened:** Reopened the carried-forward gap question. Re-measured both approved references instead of trusting the earlier estimate: desktop is 16px gutters on 477px cards (**3.35%** of card width), mobile 14px on 182px cards (**7.70%**). Against our 1600px page width both resolve to ~14px, so `--modern-grid-gap` is now a flat `14px` and the mobile-halving override at 750px is deleted as redundant.
+
+**Decision — decoupled from Dawn's `--grid-*-horizontal-spacing`:** the notched silhouette only reads as one connected system when cards nearly touch; at Dawn's 40px (10.8% here, ~3x the reference) they float as separate tiles. Density is part of this section's design, not a theme-wide convention, so following the theme's grid-spacing slider would actively break it. Trade-off accepted: changing "grid spacing" in theme settings no longer affects this section.
+
+**Decision — no schema setting for the gap.** CLAUDE.md's schema philosophy is CMS-not-Webflow; a gap slider is exactly the pixel-level design control to avoid. It stays a single CSS custom property, which is also the stagger's input, so the two cannot drift.
+
+**Why one value across breakpoints:** the reference's desktop and mobile gaps differ in *ratio* (3.35% vs 7.70%) but land on nearly the same absolute pixel value, because the mobile cards are proportionally much smaller. One constant is simpler than two and lands within ~0.4pp of both references.
+
+
+## 2026-08-07 — Modern grid: card focus indicator fixed; Safari Tab behaviour explained
+
+**Reported:** "cannot reach the cards via keyboard" while previewing in Safari.
+
+**Not a code bug — Safari's default.** macOS Safari excludes *links* from the Tab sequence unless "Press Tab to highlight each item on a webpage" (Safari → Settings → Advanced) is enabled; only form controls get focus. The cards are `<a href>` and are correctly focusable — verified in Chrome via DevTools that a real Tab press lands on the first card (position 22 of 51 focusable elements) and `:focus-visible` matches. **`Option+Tab` is the Safari modifier that includes links.** Screen readers are unaffected: VoiceOver navigates with VO keys, not Tab. **Check the browser before treating "keyboard can't reach it" as a defect** — this will come up again on every link-based component.
+
+**Two real defects found while investigating, both now fixed:**
+1. **A rectangular focus ring around a notched card.** Dawn's `*:focus-visible` (`base.css:718`) sets `outline` *and* `box-shadow`; the section suppressed only `outline`, so the box-shadow kept painting a rectangle that ignored the silhouette. **Suppressing Dawn's focus ring means killing both properties, not just `outline`.**
+2. **Focus was pixel-identical to hover, at 1.5px.** Both merely recoloured the stroke. Focus now thickens it to 3px — 1.5px is under the 2px perimeter WCAG 2.2 SC 2.4.11 asks for, and the neon on the dark card was already far past the 3:1 contrast minimum, so thickness was the only failing dimension.
+
+**Note on the outline SVG:** the path carries `vector-effect="non-scaling-stroke"`, so `stroke-width` is in real screen pixels despite the `preserveAspectRatio="none"` viewBox scale. Authored px = rendered px.
+
+**Theme state:** work now targets `Copy of 1-bike-shack-ai-theme-2026-08-07` (**`#154876543170`**, unpublished), duplicated from the live theme. Live remains `#154833191106` — do not push to it.
+
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
