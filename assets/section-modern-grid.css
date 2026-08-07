@@ -145,9 +145,29 @@
   color: rgb(var(--color-button));
 }
 
-/* The accent outline is the focus indicator, so suppress the browser default. */
+/*
+ * The accent silhouette is the focus indicator, so suppress the browser default.
+ *
+ * `box-shadow` has to go too, not just `outline`: Dawn's `*:focus-visible`
+ * (base.css:718) sets both, and the box-shadow was still painting a *rectangular*
+ * ring around a card whose visible edge is notched — it ignored the silhouette
+ * entirely and read as a rendering bug.
+ */
 .modern-grid-card:focus-visible {
   outline: none;
+  box-shadow: none;
+}
+
+/*
+ * Focus thickens the stroke as well as recolouring it, for two reasons:
+ * hover and focus were previously pixel-identical, so a keyboard user had no
+ * distinct affordance; and 1.5px (rendered exactly, the path is
+ * non-scaling-stroke) is under the 2px perimeter WCAG 2.2 SC 2.4.11 asks for.
+ * The neon on the dark card is far past the 3:1 contrast minimum, so thickness
+ * was the only failing dimension.
+ */
+.modern-grid-card:focus-visible .modern-grid-card__outline path {
+  stroke-width: 3px;
 }
 
 /* Title in the notch ----------------------------------------------------- */
