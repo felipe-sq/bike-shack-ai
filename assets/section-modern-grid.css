@@ -172,14 +172,26 @@
 
 /* Title in the notch ----------------------------------------------------- */
 
+/*
+ * Spacing here is tighter below 990px and restored to 0.6/0.4rem at the desktop
+ * breakpoint. The notch is a fixed percentage of the card, so the title band
+ * shrinks with the card while the type does not — on a 375px phone the band is
+ * only ~40px wide, and a title carrying a year suffix ("Spartan 2026") ran out
+ * of room. Buying back these few pixels where the card is smallest is cheaper
+ * than shrinking the type or moving the notch.
+ *
+ * `--modern-grid-notch-left` is NOT an available lever: 48.5% is where the SVG
+ * path's notch corner sits, so there is only ~1.5% of headroom before the title
+ * collides with the silhouette.
+ */
 .modern-grid-card__label {
   position: absolute;
   inset: var(--modern-grid-notch-top) 0 0 var(--modern-grid-notch-left);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.6rem;
-  padding-right: 0.4rem;
+  gap: 0.3rem;
+  padding-right: 0.2rem;
 }
 
 .modern-grid-card__title {
@@ -206,6 +218,12 @@
   .modern-grid-card__title,
   .modern-grid-card__year {
     font-size: 1.4rem;
+  }
+
+  /* Cards are wide enough here for the original, roomier title spacing. */
+  .modern-grid-card__label {
+    gap: 0.6rem;
+    padding-right: 0.4rem;
   }
 }
 
