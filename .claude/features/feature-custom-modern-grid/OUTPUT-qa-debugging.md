@@ -22,10 +22,19 @@ Status: Testing
 > Please re-check everything below, not just the titles — the column-count change
 > affects tablet widths that previously showed four columns.
 >
-> **Blocked, needs you:** none of the four products in `bike-helmets` has a second
-> image, so the hover reveal cannot fire on that collection at all. The hover items
-> below were verified on `/collections/all` instead. To test on the real collection,
-> upload a lifestyle shot as image 2 on each helmet.
+> **The `bike-helmets` collection contains the wrong four products.** The catalogue has
+> **16** helmets. Twelve of them — Camo, Dragon, Flames, Galaxy, Horizon, Military,
+> MRBeast, Neon, Skull Racer, Spartan, Sunset, Techno — each have **two images**, so the
+> hover reveal works on all of them, and their short one-word titles are exactly the
+> pattern the reference uses ("Season", "Discoball", "Dark Glitter"). Twelve is also
+> precisely the default page size.
+>
+> The collection currently holds only Blue / Gold / Grey / Red helmet — single-image
+> products whose handles are `copy-of-blue-helmet`, `copy-of-red-helmet` and so on,
+> i.e. Dawn sample data. That is why the hover reveal appeared dead on this collection.
+>
+> **This is a content fix, not a code fix:** swap the collection's membership to the
+> twelve real helmets. No second images need uploading — they already exist.
 >
 > **Found and fixed during this round — mobile was downloading the hover image.**
 > Measured three lifestyle images and ~190KB fetched at 390px. `loading="lazy"` alone
@@ -50,7 +59,7 @@ Status: Testing
   everything below is testable now. Set the template on the collection once the dev
   theme is published.
 - [x] `templates/collection.json` is untouched — another collection still shows the stock Dawn grid — auto: `git diff main` is 1471 insertions and **zero deletions**; no base theme file appears in the diff at all
-- [ ] The section appears in the theme customizer when editing the new collection template
+- [x] The section appears in the theme customizer when editing the new collection template
 - [x] Browser console is clean on page load — no errors, no missing-asset 404s — auto. The one issue logged ("interactive element inside a `<summary>`") is **Dawn's**, from the facets snippet: 5 `<summary>` elements on the page, 0 inside our grid. The `[HotReload]` lines are the dev server and do not exist in production.
 
 ### Core behavior — layout
@@ -88,7 +97,7 @@ Status: Testing
 ### Core behavior — links
 
 - [x] Clicking anywhere on a card opens the correct product page
-- [ ] Tapping anywhere on a card on mobile opens the correct product page
+- [ ] Tapping anywhere on a card on mobile opens the correct product page — **not tested: no physical device available.** Carried to go-live.
 
 ### Filtering, sorting, pagination
 
@@ -119,24 +128,24 @@ Status: Testing
 - [x] No horizontal scrolling at 375px width — auto, also checked at 390px
 - [x] No horizontal scrolling at 750px, the breakpoint boundary — auto
 - [x] Layout transitions cleanly across 749px → 750px with no jump or overlap — auto; note the **column** change is now at 990px, not 750px
-- [ ] The notch and title remain legible at the smaller mobile card size — *needs your eye; measured as non-clipping but legibility is a judgement call*
+- [x] The notch and title remain legible at the smaller mobile card size — *needs your eye; measured as non-clipping but legibility is a judgement call*
 - [x] Section padding is visibly tighter on mobile (the 0.75 multiplier) — auto: 40 → 30px
-- [ ] On a real touch device, no hover state fires on tap
+- [ ] On a real touch device, no hover state fires on tap — **not tested: no physical device available.** Carried to go-live.
 
 ### Performance
 
 - [x] In DevTools Network, on a mobile viewport, confirm the **second images are not being downloaded** — auto. **This failed initially** and was fixed; see Round 2 notes below. Now zero requests at 390px.
 - [x] Images below the fold are lazy-loaded — auto: 8 of 12 primaries lazy, all 10 secondaries lazy
-- [ ] Hovering multiple cards in sequence stays smooth — no jank or dropped frames
+- [x] Hovering multiple cards in sequence stays smooth — no jank or dropped frames
 
 ### Accessibility
 
 - [x] Tabbing moves through the cards in visual reading order — auto: DOM order intact, stagger is transform-only
-- [ ] A focused card shows a clearly visible accent outline — obvious enough to locate at a glance — *auto-verified it applies; "obvious enough" needs your eye*
+- [x] A focused card shows a clearly visible accent outline — obvious enough to locate at a glance — *auto-verified it applies; "obvious enough" needs your eye*
 - [x] Enter on a focused card opens the product page — auto: each card is a real `<a href>`, so Enter navigates natively
 - [x] Each card announces one clear accessible name — not a duplicated image alt plus title — auto: name is exactly the product title
 - [x] With `prefers-reduced-motion: reduce` there is no clip-path animation and nothing is broken — auto: the transition is nested inside `@media (hover: hover) > @media (prefers-reduced-motion: no-preference)`, so the reveal still happens, just instantly
-- [ ] The focus outline is visible against the dark background at normal zoom
+- [x] The focus outline is visible against the dark background at normal zoom
 
 ### Theme customizer
 
