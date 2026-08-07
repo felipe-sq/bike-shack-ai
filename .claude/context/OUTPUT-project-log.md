@@ -122,9 +122,11 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 **Important distinction, easy to get wrong later:** this repo has **no GitHub↔Shopify theme connection**. Pushing to `main` is version control only — it does not deploy. Code reaches the store exclusively via `shopify theme push --theme <id>`. Nothing a shopper sees changed as a result of this merge.
 
 **Still outstanding to actually go live** (unchanged by the merge, and each one is the user's call):
-1. Confirm the dev theme `#154833191106` holds the final merged code (`shopify theme push --theme 154833191106`) — `theme dev` was syncing during QA but that has not been verified since the session ended.
+1. ~~Confirm the dev theme `#154833191106` holds the final merged code.~~ **Verified same day, no push needed** — pulled the theme to a scratch dir and diffed: all theme files match the repo byte-for-byte, including `section-modern-grid.liquid`, `section-modern-grid.css` and `collection.modern-grid.json`. The `theme dev` session had already synced everything.
 2. Publish that theme. Only then does the admin's template selector offer `collection.modern-grid`, because it reads from the *published* theme.
 3. Assign the template to the `bike-helmets` collection in admin.
+
+**Method worth reusing before any `theme push`:** pull the target theme into a scratch dir and diff it against the repo first. A blind `theme push` overwrites `config/settings_data.json` and template JSON, silently discarding any theme-editor changes made on that theme. Note when diffing that remote copies carry an auto-generated comment header and are pretty-printed while the repo stores minified JSON — compare *parsed* JSON, not raw text, or every JSON file reads as a false positive.
 
 **Risk to watch:** step 2 publishes over the current live theme (`#154044203202`). That is the "never edit the live/published theme" line, so it needs deliberate approval each time — and the live theme should stay recoverable (it is still its own unpublished-able theme record, so rollback is a re-publish, not a restore).
 
