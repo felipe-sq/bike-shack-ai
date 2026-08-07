@@ -95,6 +95,24 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Open question carried forward:** the grid gap uses Dawn's 40px spacing variables, but the reference's gaps are roughly 3.6% of card width versus ~12% here — the reference grid is visibly denser. Left on theme convention deliberately; tunable via `--modern-grid-gap`.
 
+## 2026-08-07 — "custom-modern-grid" QA passed, feature complete
+
+**What happened:** QA round 2 passed. Two rounds total, two real defects found and fixed, both by measurement rather than inspection.
+
+**Defects QA caught:**
+1. **Title truncation** at every 4-column viewport below ~1250px — the notch is a percentage of the card while the type is fixed. Fixed by widening the notch to 51% and moving the 4-column breakpoint to 990px (`5797475`).
+2. **Mobile downloaded the hover image it can never display** — three images, ~190KB at 390px. `loading="lazy"` is not sufficient when an image is laid out at full size and hidden only by `clip-path`, which is a paint operation the lazy-loading heuristic does not account for. Fixed with `<picture>` + a `<source media="(hover: hover)">` and an inline 1×1 GIF fallback (`b447e41`). **Worth remembering for any future hover-image pattern.**
+
+**The blocker that was not a code problem:** the hover reveal appeared dead because `bike-helmets` contained four single-image Dawn sample products (`copy-of-blue-helmet` and friends) while the catalogue held twelve real helmets — Camo, Dragon, Flames, Galaxy, Horizon, Military, MRBeast, Neon, Skull Racer, Spartan, Sunset, Techno — each with a second image and short one-word titles matching the reference. Resolved by fixing collection membership. **Lesson: check whether a collection actually contains the intended products before treating missing content as a content-creation task.**
+
+**Verified end-to-end:** filtering, sorting, pagination, zero-result empty state *and recovery from it*, back/forward, the year accent on "Spartan 2026", and accessibility. Chrome's accname inserts a word space between blockified flex items, so `<span>Spartan</span><span>2026</span>` correctly announces as "Spartan 2026" — no markup workaround needed.
+
+**Accepted trade-offs:** no price or sold-out indicator; hover invisible on touch; no scroll-reveal on grid items; grid gap left on Dawn's 40px rather than the reference's tighter ~3.6%.
+
+**Outstanding at go-live:** two touch-device checks (no physical device available), and assigning `collection.modern-grid` to the collection — impossible until the dev theme is published, because the admin's template selector reads from the *published* theme.
+
+**Still true and load-bearing:** the card's `aspect-ratio: 407 / 411`; the stagger's `nth-child(4n)` staying tied to the 990px four-column breakpoint; and the clip-path defs living outside `#ProductGridContainer`.
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-project-log.md — v1.0

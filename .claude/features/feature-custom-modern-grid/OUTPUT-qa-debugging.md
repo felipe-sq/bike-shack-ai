@@ -15,7 +15,41 @@ Reference screenshots for visual comparison live in `.claude/features/feature-cu
 
 ## Current Round (Round 2)
 
-Status: Testing
+Status: **Passed** — 2026-08-07. Every item verified except the two touch-device
+checks, which had no physical device available and are carried to go-live.
+
+**Verified after the content fix:** the collection now holds all 16 helmets, 12 of
+them with a second image, and the grid renders as the reference intends — short
+one-word titles, staggered columns, notched outlines, hover reveal live on 10 of the
+12 cards on page 1. Pagination appears correctly at 16 products with a page size of 12.
+
+**Year accent confirmed end-to-end** on "Spartan 2026": the title renders white, the
+year `rgb(227,252,2)`, nothing truncates, and the accessible name resolves to
+"Spartan 2026" — Chrome inserts the word space between the blockified flex items, so
+no markup change was needed. The other 11 cards render plain with no stray element.
+
+### Accepted trade-offs
+
+- **No price and no sold-out indicator** on cards — minimalism matching the approved
+  screenshots. Availability and price are discoverable only on the product page.
+- **The hover reveal is invisible to touch users**, by design. Since the fix in
+  `b447e41` those devices no longer download the image either.
+- **No scroll-reveal animation** on grid items — Dawn's `animate--slide-in` animates
+  `translateY()` and would fight the stagger.
+- **Long titles ellipsis** rather than wrap. Not a live concern: the real range uses
+  one-word titles, and the notch was widened to 51% regardless.
+- **Grid gap follows Dawn's 40px spacing**, roughly 12% of card width, where the
+  reference sits nearer 3.6%. Left on theme convention deliberately; tunable in one
+  line via `--modern-grid-gap`.
+- **Four columns from 990px, not Dawn's 750px** — a deliberate deviation, since the
+  title lives in a fixed-width notch that cannot survive a 132px card.
+
+### Carried to go-live
+
+- Tapping a card on a real touch device opens the product page
+- No hover state fires on tap on a real touch device
+- Assign `collection.modern-grid` to the collection in the admin — only possible once
+  the dev theme is published, since the selector reads from the published theme
 
 > **Round 1 fixed the title truncation you reported.** The notch is now 51% of the
 > card width (was 35%), and the grid goes to four columns at 990px rather than 750px.
