@@ -43,12 +43,12 @@ Status: Testing
 ### Setup
 
 - [x] The helmets collection renders the new grid via `?view=modern-grid` — auto
-      **Assignment is deferred to go-live, not a defect.** The admin's Theme template
-      selector reads templates from the *published* theme, and `collection.modern-grid.json`
-      exists only on the unpublished dev theme — so the dropdown currently offers just
-      "Default collection". `?view=modern-grid` resolves the identical template, so
-      everything below is testable now. Set the template on the collection once the dev
-      theme is published.
+  **Assignment is deferred to go-live, not a defect.** The admin's Theme template
+  selector reads templates from the *published* theme, and `collection.modern-grid.json`
+  exists only on the unpublished dev theme — so the dropdown currently offers just
+  "Default collection". `?view=modern-grid` resolves the identical template, so
+  everything below is testable now. Set the template on the collection once the dev
+  theme is published.
 - [x] `templates/collection.json` is untouched — another collection still shows the stock Dawn grid — auto: `git diff main` is 1471 insertions and **zero deletions**; no base theme file appears in the diff at all
 - [ ] The section appears in the theme customizer when editing the new collection template
 - [x] Browser console is clean on page load — no errors, no missing-asset 404s — auto. The one issue logged ("interactive element inside a `<summary>`") is **Dawn's**, from the facets snippet: 5 `<summary>` elements on the page, 0 inside our grid. The `[HotReload]` lines are the dev server and do not exist in production.
@@ -140,15 +140,15 @@ Status: Testing
 
 ### Theme customizer
 
-- [ ] Changing **products per page** updates the grid and pagination in the preview
-- [ ] The range is 4–24 in steps of 4, defaulting to 12
-- [ ] Changing the **colour scheme** updates background, outline and accent consistently
-- [ ] Toggling **enable filtering** off hides the filters without breaking sorting
-- [ ] Toggling **enable sorting** off hides sorting without breaking filters
-- [ ] Toggling **both** off removes the facets area with no console error
-- [ ] Padding top/bottom sliders visibly change section spacing
-- [ ] All setting labels render as real text — no raw `t:sections.modern-grid...` keys visible
-- [ ] The section can be removed and re-added from the customizer
+- [x] Changing **products per page** updates the grid and pagination in the preview
+- [x] The range is 4–24 in steps of 4, defaulting to 12
+- [x] Changing the **colour scheme** updates background, outline and accent consistently
+- [x] Toggling **enable filtering** off hides the filters without breaking sorting
+- [x] Toggling **enable sorting** off hides sorting without breaking filters
+- [x] Toggling **both** off removes the facets area with no console error
+- [x] Padding top/bottom sliders visibly change section spacing
+- [x] All setting labels render as real text — no raw `t:sections.modern-grid...` keys visible
+- [x] The section can be removed and re-added from the customizer
 
 ## Previous Rounds
 
