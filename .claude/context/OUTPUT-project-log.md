@@ -70,6 +70,31 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Also load-bearing:** the card's `aspect-ratio: 407 / 411` must not be removed or exposed as a setting — `preserveAspectRatio="none"` would distort the 7.5-unit corner radii into visible ellipses at any other ratio.
 
+## 2026-08-07 — Built "custom-modern-grid" (build steps 1–8, QA round 1 done)
+
+**What happened:** Built the feature across four commits (`83c802f`, `f3c05b6`, `d11662f`, `5797475`). New files: `sections/section-modern-grid.liquid`, `assets/section-modern-grid.css`, `templates/collection.modern-grid.json`; `locales/en.default.schema.json` gained two keys. No base theme file was modified. QA round 1 raised one failure (title truncation), now fixed; round 2 is open.
+
+**Resolved from planning:** `enabled_on: {"templates": ["collection"]}` **does** match a suffixed template (`collection.modern-grid`) — verified by rendering, not assumed. Precedent that `enabled_on` and `presets` coexist is `email-signup-banner.liquid:392`.
+
+**Decisions changed during the build:**
+- **No `assets/modern-grid.js`.** Every behaviour is CSS or Liquid. An empty web component would be pure overhead.
+- **Four columns from 990px, not 750px.** Deliberate deviation from Dawn, which switches at 750. Dawn can afford it because its card titles wrap *below* the card; ours sits in a fixed-width notch, and 750–990 gives 132–193px cards where even two-word titles clip. 990 is already a theme breakpoint, so no new one was added. **The stagger must stay tied to this breakpoint** — `nth-child(4n)` only means "columns 2 and 4" when there are four.
+- **Notch widened from 35% to 51% of card width** (`H263.329` → `H197.329`). This was the deferred title-width decision; measurement showed clipping at every 4-col viewport below ~1250px. Only the absolute `H` changed — everything after it in the path is relative, so radii and the diagonal angle are preserved.
+- **Reused Dawn's `t:` keys** for every setting that already exists in `main-collection-product-grid`. Those are translated into all 50 locales; minting our own took theme check from 2 → 241 errors, reuse brought it to 40. **General lesson: prefer an existing Dawn locale key over a new one — a new key costs ~20 missing-translation errors.**
+- **Vertical filter layout dropped**; only horizontal and drawer are offered, since a sidebar narrows the grid and breaks the near-square card ratio.
+
+**Findings worth remembering beyond this feature:**
+- **`facets.js` has no null guards** on `#ProductGridContainer` (L83), `.collection` (L41) or `#product-grid[data-id]` (L248) — a missing hook *throws*. They must exist in the **empty state** too. Verified by filtering to zero results and back.
+- **Definitions referenced by `clip-path: url(#…)` must live outside `#ProductGridContainer`**, because `facets.js` replaces that element's innerHTML. Verified surviving a filter round-trip.
+- **Don't share a stretched SVG outline via `<symbol>`/`<use>`** — `preserveAspectRatio="none"` does not inherit reliably through a `use`. Inline the path per card; it gzips away.
+- **Dawn's `.grid` is flexbox with percentage widths**, not CSS Grid, despite the name (`base.css:879`). Its base `.grid__item` is already 25%, which is why Dawn shows four columns from 750 up.
+- `--duration-long` is 500ms (`base.css:584`). Root font-size is 62.5%, so 1rem ≈ 10px.
+- **Measuring a transitioned property synchronously returns the start value** — cost me a false "the loading state is broken" before I re-measured. Wait a frame.
+
+**Risk flagged to user:** none of the four `bike-helmets` products has a second image, so the hover reveal — the feature's headline effect — cannot fire on the real collection until lifestyle shots are uploaded as image 2.
+
+**Open question carried forward:** the grid gap uses Dawn's 40px spacing variables, but the reference's gaps are roughly 3.6% of card width versus ~12% here — the reference grid is visibly denser. Left on theme convention deliberately; tunable via `--modern-grid-gap`.
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-project-log.md — v1.0
