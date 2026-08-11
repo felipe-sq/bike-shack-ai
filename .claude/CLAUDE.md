@@ -291,10 +291,4 @@ Read the project log at the start of every new session to restore context.
 
 # CLAUDE.md — v1.0
 
-# AI Shopify Developer Bootcamp
-
-# by Coding with Jan
-
-# https://codingwithjan.com
-
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

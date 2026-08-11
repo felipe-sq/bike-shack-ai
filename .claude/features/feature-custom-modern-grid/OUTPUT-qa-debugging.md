@@ -388,10 +388,4 @@ the pressure falls on the name. Worth checking before adding products with year 
 
 # OUTPUT-qa-debugging.md — v1.0
 
-# AI Shopify Developer Bootcamp
-
-# by Coding with Jan
-
-# https://codingwithjan.com
-
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

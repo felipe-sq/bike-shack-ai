@@ -4,10 +4,4 @@
 
 # OUTPUT-Implementation.md — v1.0
 
-# AI Shopify Developer Bootcamp
-
-# by Coding with Jan
-
-# https://codingwithjan.com
-
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -21,10 +21,4 @@ AI will write questions here for you to answer by checking boxes and adding note
 
 # feature.md — v1.0
 
-# AI Shopify Developer Bootcamp
-
-# by Coding with Jan
-
-# https://codingwithjan.com
-
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

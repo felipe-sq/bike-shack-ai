@@ -354,10 +354,4 @@ When the user reports test results (by annotating the QA file or telling you in 
 
 # plan-feature-implemenation/SKILL.md — v1.0
 
-# AI Shopify Developer Bootcamp
-
-# by Coding with Jan
-
-# https://codingwithjan.com
-
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

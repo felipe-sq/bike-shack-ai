@@ -254,10 +254,4 @@ All three were verified as **unguarded** — a missing hook throws rather than d
 
 # OUTPUT-Implementation.md — v1.0
 
-# AI Shopify Developer Bootcamp
-
-# by Coding with Jan
-
-# https://codingwithjan.com
-
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

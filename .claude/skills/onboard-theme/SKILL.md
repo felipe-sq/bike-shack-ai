@@ -282,10 +282,4 @@ Note any custom files that stand out.]
 
 # onboard-theme/SKILL.md — v1.0
 
-# AI Shopify Developer Bootcamp
-
-# by Coding with Jan
-
-# https://codingwithjan.com
-
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -180,10 +180,4 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 # OUTPUT-project-log.md — v1.0
 
-# AI Shopify Developer Bootcamp
-
-# by Coding with Jan
-
-# https://codingwithjan.com
-
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
