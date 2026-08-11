@@ -176,6 +176,19 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 **`shopify theme rename -t <id> -n <name> -s <store>`** does this from the CLI. Renaming is metadata only — not code, not shopper-visible, fully reversible, safe on the live theme. **Theme IDs never change**, so renames break nothing.
 
 
+## 2026-08-11 — Template attribution moved out of `.claude/` and into the README
+
+**What happened:** Every file under `.claude/` that came from the third-party Shopify development framework carried the same five-line branded footer — the framework's name, author, and marketing URL — repeated across 12 files. Removed the three branded lines from all of them. Kept the `# <filename> — v1.0` banner: that's version metadata, not attribution.
+
+**Why it mattered:** this repo is shown as portfolio work, and another vendor's marketing footer in every workflow file reads as a bought template rather than a build.
+
+**Decision — relocate the credit, don't delete it.** The skills, the `_template` folder, and most of `.claude/CLAUDE.md` are substantively someone else's authoring (~1,100 lines) and are distinctive enough to be recognized. Silently stripping the credit and presenting the repo as self-directed would be the worse failure mode of the two. So a single line in `README.md` now states what was adapted and what is original. **Alternative rejected:** removing attribution outright.
+
+**Boundary worth keeping straight:** the theme code (`sections/`, `assets/`, `snippets/`) and every feature output under `.claude/features/` are original. Only the workflow scaffolding is adapted. The `feature-custom-modern-grid/` files carried the footer purely because they were copied from `_template`.
+
+**Note:** `~/ai-os` still carries the same attribution in several READMEs. Left intact deliberately — that repo is local-only and never pushed, so it isn't a portfolio surface.
+
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-project-log.md — v1.0
