@@ -35,17 +35,17 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 ## 2026-08-06 — Scoped "custom-modern-grid" feature (Phase 1 complete)
 
-**What happened:** Ran `/start-feature` then `/scope-feature` for a rebuilt collection-page product grid modelled on landonorris.com. Branch `feature/custom-modern-grid`, folder `.claude/features/feature-custom-modern-grid/`. Extended Brief written; not yet planned or built.
+**What happened:** Ran `/start-feature` then `/scope-feature` for a rebuilt collection-page product grid modeled on landonorris.com. Branch `feature/custom-modern-grid`, folder `.claude/features/feature-custom-modern-grid/`. Extended Brief written; not yet planned or built.
 
 **Approach chosen:** New custom section (`section-modern-grid.liquid` + CSS + JS) on a **new dedicated template** `collection.modern-grid.json`, assigned to the helmets collection only. Rejected editing `main-collection-product-grid.liquid` / `card-product.liquid` — ripple risk across search, homepage and related products. Feature reverts by unassigning one template.
 
 **Findings worth remembering beyond this feature:**
-- **`scheme-1` already contains the brand neon:** background `#1f1f21`, button `#e3fc02`. Dawn emits colours as RGB triplets, so accents are `rgb(var(--color-button))`. No raw colour pickers were needed anywhere — reuse this before ever adding a colour setting.
+- **`scheme-1` already contains the brand neon:** background `#1f1f21`, button `#e3fc02`. Dawn emits colors as RGB triplets, so accents are `rgb(var(--color-button))`. No raw color pickers were needed anywhere — reuse this before ever adding a color setting.
 - **`facets.js` needs only three DOM hooks** to keep filtering/sorting alive in a *custom* section: `#ProductGridContainer`, an inner `.collection` wrapper, and `#product-grid[data-id]`. Means custom grids don't have to sacrifice facets.
 - **`assets/mask-arch.svg` is the theme's precedent for SVG clip-path shapes** (`clipPathUnits="objectBoundingBox"` + `transform="scale(0.01,0.01)"`), and `component-card.css` lines 555–562 already animate `clip-path` to an `ellipse()` behind a `prefers-reduced-motion` guard. Custom masked/animated shapes should extend these, not reinvent them.
 - **Conflict to remember:** Dawn's `animate--slide-in` scroll-reveal animates `transform: translateY()`. Any layout that also uses `translateY()` (like a staggered grid) will fight it. Pick one.
 
-**Accepted trade-offs:** No price and no sold-out indicator on the cards (client prioritised minimalism matching approved screenshots) — availability and price are only discoverable on the product page. No scroll-reveal animation on this grid. Hover-only lifestyle imagery is invisible to touch users.
+**Accepted trade-offs:** No price and no sold-out indicator on the cards (client prioritized minimalism matching approved screenshots) — availability and price are only discoverable on the product page. No scroll-reveal animation on this grid. Hover-only lifestyle imagery is invisible to touch users.
 
 **Open questions (non-blocking):** expected size of the helmet range — layout degrades past ~24 products; whether lifestyle photography is a key selling point, since touch users never see it.
 
@@ -58,7 +58,7 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 **Resolved the open question from scoping:** `enabled_on` and `presets` **do** coexist. `sections/email-signup-banner.liquid:392` pairs `presets` with `"enabled_on": {"templates": ["password"]}`. Still unverified: whether `templates: ["collection"]` matches a *suffixed* template (`collection.modern-grid`). Expected to, since `enabled_on` matches template type — Build Step 1's verify catches it, fallback is dropping `enabled_on`.
 
 **Decisions changed from the scoped spec:**
-- **No `assets/modern-grid.js`.** Every behaviour is CSS or Liquid: hover reveal (`:hover`), focus ring (`:focus-visible`), stagger (`nth-child`), filtering (Dawn's `facets.js`), year accent (Liquid `remove_last`). Shipping an empty web component would be pure overhead. Confirmed with the user.
+- **No `assets/modern-grid.js`.** Every behavior is CSS or Liquid: hover reveal (`:hover`), focus ring (`:focus-visible`), stagger (`nth-child`), filtering (Dawn's `facets.js`), year accent (Liquid `remove_last`). Shipping an empty web component would be pure overhead. Confirmed with the user.
 - **Stagger is 36%, not ~50%.** Measured from `Desktop 1 - Grid.jpg` (card ≈471px, offset ≈168px). Brief's "about half a card" was an estimate.
 - **Stagger must use `translateY` + a `margin-bottom` compensation on the grid**, not padding offsetting. Reference row pitch is `card + gap` with rows genuinely overlapping; padding would inflate it to `card + offset + gap`.
 
@@ -68,7 +68,7 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 - `--duration-long` is 500ms (`base.css:584`).
 - **The notch in the reference silhouette is bottom-*right***, not bottom-left: the path's right-side bottom edge sits at 90.6% height while the left runs to 99.9%, so a tab extends down on the left and the title occupies the carved space to its right.
 
-**Risk flagged, decision deferred by agreement:** staying clear of the notch diagonal leaves the title only **~34% of card width**. Fine for the reference's one-word labels, bad for real titles like "Fox Proframe RS Full Face Helmet". Build Step 5 with the supplied path as-is, assess against the real catalogue, then decide whether to widen the notch by moving the diagonal (two numbers in the path, preserving the silhouette language).
+**Risk flagged, decision deferred by agreement:** staying clear of the notch diagonal leaves the title only **~34% of card width**. Fine for the reference's one-word labels, bad for real titles like "Fox Proframe RS Full Face Helmet". Build Step 5 with the supplied path as-is, assess against the real catalog, then decide whether to widen the notch by moving the diagonal (two numbers in the path, preserving the silhouette language).
 
 **Also load-bearing:** the card's `aspect-ratio: 407 / 411` must not be removed or exposed as a setting — `preserveAspectRatio="none"` would distort the 7.5-unit corner radii into visible ellipses at any other ratio.
 
@@ -79,7 +79,7 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 **Resolved from planning:** `enabled_on: {"templates": ["collection"]}` **does** match a suffixed template (`collection.modern-grid`) — verified by rendering, not assumed. Precedent that `enabled_on` and `presets` coexist is `email-signup-banner.liquid:392`.
 
 **Decisions changed during the build:**
-- **No `assets/modern-grid.js`.** Every behaviour is CSS or Liquid. An empty web component would be pure overhead.
+- **No `assets/modern-grid.js`.** Every behavior is CSS or Liquid. An empty web component would be pure overhead.
 - **Four columns from 990px, not 750px.** Deliberate deviation from Dawn, which switches at 750. Dawn can afford it because its card titles wrap *below* the card; ours sits in a fixed-width notch, and 750–990 gives 132–193px cards where even two-word titles clip. 990 is already a theme breakpoint, so no new one was added. **The stagger must stay tied to this breakpoint** — `nth-child(4n)` only means "columns 2 and 4" when there are four.
 - **Notch widened from 35% to 51% of card width** (`H263.329` → `H197.329`). This was the deferred title-width decision; measurement showed clipping at every 4-col viewport below ~1250px. Only the absolute `H` changed — everything after it in the path is relative, so radii and the diagonal angle are preserved.
 - **Reused Dawn's `t:` keys** for every setting that already exists in `main-collection-product-grid`. Those are translated into all 50 locales; minting our own took theme check from 2 → 241 errors, reuse brought it to 40. **General lesson: prefer an existing Dawn locale key over a new one — a new key costs ~20 missing-translation errors.**
@@ -105,7 +105,7 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 1. **Title truncation** at every 4-column viewport below ~1250px — the notch is a percentage of the card while the type is fixed. Fixed by widening the notch to 51% and moving the 4-column breakpoint to 990px (`5797475`).
 2. **Mobile downloaded the hover image it can never display** — three images, ~190KB at 390px. `loading="lazy"` is not sufficient when an image is laid out at full size and hidden only by `clip-path`, which is a paint operation the lazy-loading heuristic does not account for. Fixed with `<picture>` + a `<source media="(hover: hover)">` and an inline 1×1 GIF fallback (`b447e41`). **Worth remembering for any future hover-image pattern.**
 
-**The blocker that was not a code problem:** the hover reveal appeared dead because `bike-helmets` contained four single-image Dawn sample products (`copy-of-blue-helmet` and friends) while the catalogue held twelve real helmets — Camo, Dragon, Flames, Galaxy, Horizon, Military, MRBeast, Neon, Skull Racer, Spartan, Sunset, Techno — each with a second image and short one-word titles matching the reference. Resolved by fixing collection membership. **Lesson: check whether a collection actually contains the intended products before treating missing content as a content-creation task.**
+**The blocker that was not a code problem:** the hover reveal appeared dead because `bike-helmets` contained four single-image Dawn sample products (`copy-of-blue-helmet` and friends) while the catalog held twelve real helmets — Camo, Dragon, Flames, Galaxy, Horizon, Military, MRBeast, Neon, Skull Racer, Spartan, Sunset, Techno — each with a second image and short one-word titles matching the reference. Resolved by fixing collection membership. **Lesson: check whether a collection actually contains the intended products before treating missing content as a content-creation task.**
 
 **Verified end-to-end:** filtering, sorting, pagination, zero-result empty state *and recovery from it*, back/forward, the year accent on "Spartan 2026", and accessibility. Chrome's accname inserts a word space between blockified flex items, so `<span>Spartan</span><span>2026</span>` correctly announces as "Spartan 2026" — no markup workaround needed.
 
@@ -145,7 +145,7 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 **Why one value across breakpoints:** the reference's desktop and mobile gaps differ in *ratio* (3.35% vs 7.70%) but land on nearly the same absolute pixel value, because the mobile cards are proportionally much smaller. One constant is simpler than two and lands within ~0.4pp of both references.
 
 
-## 2026-08-07 — Modern grid: card focus indicator fixed; Safari Tab behaviour explained
+## 2026-08-07 — Modern grid: card focus indicator fixed; Safari Tab behavior explained
 
 **Reported:** "cannot reach the cards via keyboard" while previewing in Safari.
 
@@ -153,7 +153,7 @@ This is the project's persistent memory. AI reads it at the start of every sessi
 
 **Two real defects found while investigating, both now fixed:**
 1. **A rectangular focus ring around a notched card.** Dawn's `*:focus-visible` (`base.css:718`) sets `outline` *and* `box-shadow`; the section suppressed only `outline`, so the box-shadow kept painting a rectangle that ignored the silhouette. **Suppressing Dawn's focus ring means killing both properties, not just `outline`.**
-2. **Focus was pixel-identical to hover, at 1.5px.** Both merely recoloured the stroke. Focus now thickens it to 3px — 1.5px is under the 2px perimeter WCAG 2.2 SC 2.4.11 asks for, and the neon on the dark card was already far past the 3:1 contrast minimum, so thickness was the only failing dimension.
+2. **Focus was pixel-identical to hover, at 1.5px.** Both merely recolored the stroke. Focus now thickens it to 3px — 1.5px is under the 2px perimeter WCAG 2.2 SC 2.4.11 asks for, and the neon on the dark card was already far past the 3:1 contrast minimum, so thickness was the only failing dimension.
 
 **Note on the outline SVG:** the path carries `vector-effect="non-scaling-stroke"`, so `stroke-width` is in real screen pixels despite the `preserveAspectRatio="none"` viewBox scale. Authored px = rendered px.
 

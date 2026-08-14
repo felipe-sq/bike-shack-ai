@@ -5,7 +5,7 @@ Feature spec: `.claude/features/feature-custom-modern-grid/feature.md`
 
 ## Summary
 
-A custom collection product grid modelled on landonorris.com, built as `sections/section-modern-grid.liquid` and rendered by a new dedicated template `templates/collection.modern-grid.json`. Cards use a notched SVG silhouette (rounded rect with a carved bottom-right corner holding the product title), 4 columns on desktop with columns 2 and 4 offset downward, 2 aligned columns on mobile, and a hover state that lights the outline in the theme accent while sweeping in the product's second image behind a growing ellipse. Dawn's faceted filtering, sorting and pagination are retained by reproducing three DOM hooks — no base theme file is modified.
+A custom collection product grid modeled on landonorris.com, built as `sections/section-modern-grid.liquid` and rendered by a new dedicated template `templates/collection.modern-grid.json`. Cards use a notched SVG silhouette (rounded rect with a carved bottom-right corner holding the product title), 4 columns on desktop with columns 2 and 4 offset downward, 2 aligned columns on mobile, and a hover state that lights the outline in the theme accent while sweeping in the product's second image behind a growing ellipse. Dawn's faceted filtering, sorting and pagination are retained by reproducing three DOM hooks — no base theme file is modified.
 
 ## Human-First Breakdown
 
@@ -28,10 +28,10 @@ There is no metafield for the lifestyle shot — **image order is the configurat
 - [ ] Products with no image 2 are fine — they simply have no hover reveal, nothing breaks
 
 #### Optional — match the reference's year accent
-Titles ending in a 4-digit year (e.g. `Dark Glitter 2025`) get the year automatically rendered in the neon accent colour, exactly as the reference screenshots show. This is optional styling, not a requirement.
+Titles ending in a 4-digit year (e.g. `Dark Glitter 2025`) get the year automatically rendered in the neon accent color, exactly as the reference screenshots show. This is optional styling, not a requirement.
 
 - [ ] If the client wants the reference look, append the model year to product titles
-- [ ] Titles without a trailing year render entirely in the foreground colour — no breakage, no gap artefacts
+- [ ] Titles without a trailing year render entirely in the foreground color — no breakage, no gap artefacts
 
 ### Code Preparation (before any visitor touches the page)
 
@@ -65,7 +65,7 @@ Titles ending in a 4-digit year (e.g. `Dark Glitter 2025`) get the year automati
 - `sections/section-modern-grid.liquid` — markup, schema, asset loading, single-instance SVG defs
 - `assets/section-modern-grid.css` — all component styles
 
-**No JavaScript file.** Scoping provisionally listed `assets/modern-grid.js`. Every behaviour resolves without it: the hover reveal is CSS `:hover`, the focus ring is CSS `:focus-visible`, the stagger is CSS `nth-child`, filtering is Dawn's existing `facets.js`, and the year accent is Liquid string parsing. An empty web component would be pure overhead.
+**No JavaScript file.** Scoping provisionally listed `assets/modern-grid.js`. Every behavior resolves without it: the hover reveal is CSS `:hover`, the focus ring is CSS `:focus-visible`, the stagger is CSS `nth-child`, filtering is Dawn's existing `facets.js`, and the year accent is Liquid string parsing. An empty web component would be pure overhead.
 
 ### Modified Files
 - `locales/en.default.schema.json` — new `sections.modern-grid.*` keys for every schema label and the preset name (project rule: no hardcoded schema text)
@@ -73,9 +73,9 @@ Titles ending in a 4-digit year (e.g. `Dark Glitter 2025`) get the year automati
 ### Theme Components Reused
 - `snippets/facets.liquid` + `assets/component-facets.css` + `assets/facets.js` — filtering and sorting, consumed as-is
 - `snippets/pagination.liquid` — rendered when `paginate.pages > 1`
-- `assets/mask-arch.svg` — the precedent for the clip path: `clipPathUnits="objectBoundingBox"` plus a `scale()` transform normalising user units. Ours uses `scale(0.002457, 0.002433)` (1/407, 1/411) against the supplied 407×411 path
+- `assets/mask-arch.svg` — the precedent for the clip path: `clipPathUnits="objectBoundingBox"` plus a `scale()` transform normalizing user units. Ours uses `scale(0.002457, 0.002433)` (1/407, 1/411) against the supplied 407×411 path
 - `assets/component-card.css` lines 553–562 — the precedent for animating `clip-path` to an `ellipse()` inside a `prefers-reduced-motion: no-preference` guard
-- `rgb(var(--color-button))` — the accent. `scheme-1` is already `#1f1f21` / `#e3fc02`, so no colour picker is needed anywhere
+- `rgb(var(--color-button))` — the accent. `scheme-1` is already `#1f1f21` / `#e3fc02`, so no color picker is needed anywhere
 - Dawn's `--grid-desktop-horizontal-spacing` / `--grid-mobile-horizontal-spacing` for gaps
 - Section padding at the theme's **0.75** mobile multiplier (not 0.5)
 - `placeholder_svg_tag` for products with no image
@@ -150,7 +150,7 @@ All three were verified as **unguarded** — a missing hook throws rather than d
 - Path, unchanged from the brief:
   `M8 .5h390.89a7.5 7.5 0 0 1 7.5 7.5v356.983a7.5 7.5 0 0 1-7.5 7.5H263.329a23.502 23.502 0 0 0-18.375 8.849l-16.499 20.695a22.502 22.502 0 0 1-17.593 8.473H8A7.5 7.5 0 0 1 .5 403V8A7.5 7.5 0 0 1 8 .5Z`
 - Per card: `<svg class="modern-grid-card__outline" preserveAspectRatio="none" aria-hidden="true"><use href="#modern-grid-outline"/></svg>`, absolutely positioned at 100%/100%
-- Path uses `stroke="currentColor"` and `vector-effect="non-scaling-stroke"` so stroke width stays constant and colour is driven by CSS `color:` on the card
+- Path uses `stroke="currentColor"` and `vector-effect="non-scaling-stroke"` so stroke width stays constant and color is driven by CSS `color:` on the card
 - Rest: `color: rgba(var(--color-foreground), 0.2)`. Hover and `:focus-visible`: `color: rgb(var(--color-button))`. Transition on `color`
 - Media wrapper gets `clip-path: url(#modern-grid-shape)`
 
@@ -174,7 +174,7 @@ All three were verified as **unguarded** — a missing hook throws rather than d
 
 **⚠ Decision deferred to this step — the title width problem.** Staying clear of the diagonal leaves roughly **34% of card width** for the title. The reference gets away with this because its labels are one or two short words ("Season", "Discoball", "Japan"). A real title like "Fox Proframe RS Full Face Helmet" will truncate to almost nothing. Build with the supplied path exactly as given, look at it with real product titles, then decide. **If it reads badly, the clean fix is moving the diagonal further left** — changing `263.329` and `210.862` in the path — which widens the notch while preserving the identical silhouette language, corner radii and diagonal angle. Do not solve it by shrinking the font below the reference's weight.
 
-**Verify:** "Dark Glitter 2025" renders with a white name and neon year. A title with no trailing year renders plain with no leftover gap. Then assess truncation against the real helmet catalogue and report back before proceeding.
+**Verify:** "Dark Glitter 2025" renders with a white name and neon year. A title with no trailing year renders plain with no leftover gap. Then assess truncation against the real helmet catalog and report back before proceeding.
 
 ### Step 6: Hover reveal
 
@@ -230,7 +230,7 @@ All three were verified as **unguarded** — a missing hook throws rather than d
 **Details:**
 - Every `label`, `info`, `content` and the preset name becomes a `t:sections.modern-grid.*` key
 - Reuse existing shared keys where they exist (`t:sections.all.colors.label`, `t:sections.all.padding.*`)
-- Settings grouped with `header` dividers in the theme's conventional order: content → colours → filtering → padding
+- Settings grouped with `header` dividers in the theme's conventional order: content → colors → filtering → padding
 
 **Verify:** No raw strings anywhere in the schema block. The customizer renders all labels correctly with no missing-translation warnings.
 

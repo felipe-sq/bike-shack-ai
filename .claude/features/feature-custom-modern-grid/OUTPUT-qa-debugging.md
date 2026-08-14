@@ -56,7 +56,7 @@ no markup change was needed. The other 11 cards render plain with no stray eleme
 > Please re-check everything below, not just the titles — the column-count change
 > affects tablet widths that previously showed four columns.
 >
-> **The `bike-helmets` collection contains the wrong four products.** The catalogue has
+> **The `bike-helmets` collection contains the wrong four products.** The catalog has
 > **16** helmets. Twelve of them — Camo, Dragon, Flames, Galaxy, Horizon, Military,
 > MRBeast, Neon, Skull Racer, Spartan, Sunset, Techno — each have **two images**, so the
 > hover reveal works on all of them, and their short one-word titles are exactly the
@@ -185,7 +185,7 @@ no markup change was needed. The other 11 cards render plain with no stray eleme
 
 - [x] Changing **products per page** updates the grid and pagination in the preview
 - [x] The range is 4–24 in steps of 4, defaulting to 12
-- [x] Changing the **colour scheme** updates background, outline and accent consistently
+- [x] Changing the **color scheme** updates background, outline and accent consistently
 - [x] Toggling **enable filtering** off hides the filters without breaking sorting
 - [x] Toggling **enable sorting** off hides sorting without breaking filters
 - [x] Toggling **both** off removes the facets area with no console error
@@ -267,7 +267,7 @@ plain title.
 #### [PASS·auto] A product with no second image shows no hover reveal
 
 Two of twelve products on `/collections/all` have no second image; they render with
-no hover behaviour and no layout shift. The primary-image fade is gated behind
+no hover behavior and no layout shift. The primary-image fade is gated behind
 `--has-hover` so those cards cannot fade to an empty card.
 
 #### [PASS·auto] Accessibility — accessible name, focus ring, tab order
@@ -286,7 +286,7 @@ outline instead. DOM order matches visual order.
 None of the four `bike-helmets` products has a second image, so this cannot be
 tested there until lifestyle images are uploaded.
 
-#### [SKIPPED] Real touch-device behaviour, theme customizer items, browser back/forward
+#### [SKIPPED] Real touch-device behavior, theme customizer items, browser back/forward
 
 Not reachable from the automated harness; carried into Round 2 for manual checking.
 
@@ -315,7 +315,7 @@ them. VoiceOver was never affected — it navigates with VO keys, not Tab.
 1. Dawn's `*:focus-visible` (`base.css:718`) sets `outline` *and* `box-shadow`. The section
    suppressed only `outline`, so a rectangular ring was painted around a card whose visible
    edge is notched. Now both are suppressed and the neon silhouette is the indicator.
-2. Focus and hover were pixel-identical (both a 1.5px recolour). Focus now thickens the
+2. Focus and hover were pixel-identical (both a 1.5px recolor). Focus now thickens the
    stroke to 3px — 1.5px is under the 2px perimeter WCAG 2.2 SC 2.4.11 requires. Contrast
    was already well past 3:1, so thickness was the only failing dimension.
 

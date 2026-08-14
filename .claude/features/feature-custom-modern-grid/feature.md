@@ -43,12 +43,12 @@ Your expanded brief resolved five of my nine original questions. Logging them so
 | Stagger | Columns 2 and 4 offset downward by ~half a card, desktop only |
 | Hover image source | The product's second image (`product.media[1]`) — no metafield needed |
 | Hover transition | Elliptical swipe from the top, reversing on hover-out, deliberately unhurried |
-| Accent colour | Theme colour schemes only — no raw colour picker |
+| Accent color | Theme color schemes only — no raw color picker |
 | Collection targeting | Inferred from the template / current collection — no collection picker setting |
 | Notch content | Product title, with space reserved so it never overlaps the outline |
 | Settings vs hardcoding | Settings-driven from the start (implied by your `products_per_page` request) |
 
-**A lucky finding on colour.** I checked `config/settings_data.json`: your `scheme-1` is background `#1f1f21` with button colour `#e3fc02` — a neon lime effectively identical to the reference site's accent. Dawn exposes these as RGB triplets, so the accent outline becomes `rgb(var(--color-button))`. You get the reference look with **zero** deviation from theme convention. That's why I dropped the accent-colour question entirely.
+**A lucky finding on color.** I checked `config/settings_data.json`: your `scheme-1` is background `#1f1f21` with button color `#e3fc02` — a neon lime effectively identical to the reference site's accent. Dawn exposes these as RGB triplets, so the accent outline becomes `rgb(var(--color-button))`. You get the reference look with **zero** deviation from theme convention. That's why I dropped the accent-color question entirely.
 
 **One wording check.** Your brief says "the second and fourth **rows** have a small offset." The screenshots show the second and fourth **columns** offset downward — cards 2 and 4 sit lower than 1 and 3, which is what creates the alternating rhythm. I've recorded it as columns. Say so if you actually meant rows.
 
@@ -69,16 +69,16 @@ My recommendation: **(a)**. Helmets vary by size and price — losing filters wo
 
 ### Q2: Does anything sit alongside the product title in the notch?
 
-Your brief confirms the product title goes in the notch. The reference pairs its title with a year in the accent colour ("Season **2025**"), so there's a natural second slot. Your client is selling helmets, though, and the reference isn't selling anything.
+Your brief confirms the product title goes in the notch. The reference pairs its title with a year in the accent color ("Season **2025**"), so there's a natural second slot. Your client is selling helmets, though, and the reference isn't selling anything.
 
 My recommendation: **(a)**. Price lands exactly where the reference puts the year, so we keep the composition while making it a real commerce page. A grid with no prices measurably hurts conversion — shoppers filter on price before they click.
 
-- [ ] a) Price, styled in the accent colour where the reference's year sits (recommended)
+- [ ] a) Price, styled in the accent color where the reference's year sits (recommended)
 - [ ] b) A model-year metafield we define (e.g. `custom.model_year`) — closest to the reference, but someone must maintain it per product
 - [ ] c) Product vendor / brand
 - [x] d) Nothing — title alone in the notch
 
-**Notes:** **Revised 2026-08-06 — supersedes the initial (a) answer.** Price is out of the notch entirely. Minimalism matching the client-approved screenshots takes priority over showing price at grid level. The year is already part of the product title string, so no second field is needed — a trailing 4-digit year is auto-accented in the neon colour so the composition still matches the screenshots. Accepted trade-off: shoppers see no price until they reach the product page.
+**Notes:** **Revised 2026-08-06 — supersedes the initial (a) answer.** Price is out of the notch entirely. Minimalism matching the client-approved screenshots takes priority over showing price at grid level. The year is already part of the product title string, so no second field is needed — a trailing 4-digit year is auto-accented in the neon color so the composition still matches the screenshots. Accepted trade-off: shoppers see no price until they reach the product page.
 
 
 ### Q3: Add to cart from the grid, or click through to the product page?
@@ -112,9 +112,9 @@ My recommendation: **(b)**. Same step of four you asked for, just more headroom,
 
 **Verified in the codebase — not assumptions:**
 
-- `templates/collection.json` currently runs `main-collection-product-grid` at 4 columns desktop / **1 column mobile**, 16 per page, filters on (drawer), sorting on, secondary image on, quick-add off. Your reference wants **2 on mobile**, so that's a deliberate change from today's behaviour.
+- `templates/collection.json` currently runs `main-collection-product-grid` at 4 columns desktop / **1 column mobile**, 16 per page, filters on (drawer), sorting on, secondary image on, quick-add off. Your reference wants **2 on mobile**, so that's a deliberate change from today's behavior.
 - **No alternate collection templates exist yet** (`templates/` holds only `collection.json` and `list-collections.json`), so `collection.modern-grid.json` is a clean addition with nothing to reconcile.
-- `assets/mask-arch.svg` is the precedent for your notched outline: an inline `<svg width="0" height="0">` holding a `<clipPath clipPathUnits="objectBoundingBox" transform="scale(0.01, 0.01)">`. I'll normalise your 407×411 path into that form so it scales with the card at any size, defined once and reused by every card rather than one SVG per product.
+- `assets/mask-arch.svg` is the precedent for your notched outline: an inline `<svg width="0" height="0">` holding a `<clipPath clipPathUnits="objectBoundingBox" transform="scale(0.01, 0.01)">`. I'll normalize your 407×411 path into that form so it scales with the card at any size, defined once and reused by every card rather than one SVG per product.
 - `assets/component-card.css` (lines 555–562) already transitions `clip-path` to an `ellipse()` on card hover, inside `@media (prefers-reduced-motion: no-preference)`. Your elliptical swipe extends an existing theme pattern instead of inventing one.
 
 **Technical notes for the build:**
@@ -127,7 +127,7 @@ My recommendation: **(b)**. Same step of four you asked for, just more headroom,
 
 **Risks I want on record:**
 
-- **This layout suits a curated range, not a big catalogue.** It shines at 8–16 helmets. At 60 products across several pages, the ragged stagger and near-square cards start working against the client. Worth asking how large the helmet range is expected to get.
+- **This layout suits a curated range, not a big catalog.** It shines at 8–16 helmets. At 60 products across several pages, the ragged stagger and near-square cards start working against the client. Worth asking how large the helmet range is expected to get.
 - **Every hover effect is invisible on touch.** The lifestyle image and the accent outline are both hover states, so mobile and tablet users see neither — and your mobile screenshot suggests the reference site accepts that too. Fine, since both are enhancements rather than information. But if the lifestyle photography is a selling point, roughly half the audience never sees it, and we should discuss a mobile equivalent.
 - **The resting outline is very low contrast.** The reference's faint border is close to invisible against the dark background. I'll add a clearly visible keyboard focus state using the same accent, because hover styling alone leaves keyboard users with no idea where they are on the page.
 
@@ -137,21 +137,21 @@ Generated: 2026-08-06
 
 ### Chosen Approach
 
-**Approach 1 — custom section on a dedicated collection template.** A new `sections/section-modern-grid.liquid` (+ `assets/section-modern-grid.css` + `assets/modern-grid.js`) rendered by a new `templates/collection.modern-grid.json`, assigned to the helmets collection only. Chosen because it gives full control over the notched silhouette and staggered layout without touching Dawn's `main-collection-product-grid.liquid`, `card-product.liquid`, `facets.js` or `global.js` — so every other collection keeps stock behaviour and the whole feature reverts by unassigning one template.
+**Approach 1 — custom section on a dedicated collection template.** A new `sections/section-modern-grid.liquid` (+ `assets/section-modern-grid.css` + `assets/modern-grid.js`) rendered by a new `templates/collection.modern-grid.json`, assigned to the helmets collection only. Chosen because it gives full control over the notched silhouette and staggered layout without touching Dawn's `main-collection-product-grid.liquid`, `card-product.liquid`, `facets.js` or `global.js` — so every other collection keeps stock behavior and the whole feature reverts by unassigning one template.
 
 ### Requirements
 
 - 4-column grid on desktop, 2 columns on mobile (theme breakpoint: 750px)
 - Columns 2 and 4 offset downward by roughly half a card height — **desktop only**, switched off below 750px
-- Notched card outline built from the supplied 407×411 SVG path, normalised into a single reusable `objectBoundingBox` clip path
+- Notched card outline built from the supplied 407×411 SVG path, normalized into a single reusable `objectBoundingBox` clip path
 - **Product title only** in the bottom-right notch, in space carved out by the clip so it never overlaps the outline
-- A **trailing 4-digit year in the title is auto-accented** in the neon colour (`Season 2025` → "Season" in foreground, "2025" in accent). Titles without a trailing year render entirely in the foreground colour — no breakage
+- A **trailing 4-digit year in the title is auto-accented** in the neon color (`Season 2025` → "Season" in foreground, "2025" in accent). Titles without a trailing year render entirely in the foreground color — no breakage
 - Faint resting outline; accent outline on **both hover and keyboard focus**
 - Hover: elliptical swipe from the top revealing the product's second image, reversing on hover-out, deliberately unhurried
 - The entire card is one link to the product page — no add-to-cart, no quick-add
 - Faceted filtering (drawer) and sorting retained
 - Pagination driven by a `products_per_page` setting: 4–24, step 4, default 12
-- All colour sourced from theme colour schemes — no raw colour pickers anywhere
+- All color sourced from theme color schemes — no raw color pickers anywhere
 
 ### Where It Lives
 
@@ -175,15 +175,15 @@ Entirely the current `collection` object — no metafields, no hardcoded content
 
 ### User Interaction
 
-- **Desktop hover** — lifestyle image swipes in from the top behind an elliptical mask; outline lights to the accent colour. Hover-out reverses both.
+- **Desktop hover** — lifestyle image swipes in from the top behind an elliptical mask; outline lights to the accent color. Hover-out reverses both.
 - **Keyboard focus** — produces the same accent outline, so keyboard users get an equivalent position cue.
 - **Click / tap** — anywhere on the card opens the product page.
-- **Filter / sort** — re-renders the grid in place via Dawn's existing facets behaviour.
+- **Filter / sort** — re-renders the grid in place via Dawn's existing facets behavior.
 - **Mobile / touch** — no hover state exists, so the helmet product image is the default and only image shown. The lifestyle image is not displayed at all.
 
 ### Customizer Settings
 
-**Exposed:** products per page (4–24, step 4, default 12) · colour scheme (default `scheme-1`) · enable filtering · filter type · enable sorting · padding top / bottom (0–100, step 4).
+**Exposed:** products per page (4–24, step 4, default 12) · color scheme (default `scheme-1`) · enable filtering · filter type · enable sorting · padding top / bottom (0–100, step 4).
 
 **Deliberately not exposed:** column counts, stagger offset, card silhouette geometry, transition timing, title visibility. These constitute the design — making them adjustable only creates ways to break it. This follows the project's "CMS, not Webflow" settings philosophy.
 
@@ -196,7 +196,7 @@ Entirely the current `collection` object — no metafields, no hardcoded content
 | **Title only** in the notch — no price, no separate year field | Minimalism matching the client-approved screenshots. The year already lives in the title string. Accepted trade-off: no price visible until the product page |
 | Trailing year auto-accented, with a guarded fallback | Matches the screenshots without forcing a metafield anyone has to maintain; degrades to a plain title when no year is present |
 | No quick-add | Full-face helmets require a size choice, so a quick-add would only open a drawer — the product page does that better. Also matches Dawn's current `quick_add: none` |
-| Accent colour via `rgb(var(--color-button))` | `scheme-1` is already `#1f1f21` / `#e3fc02` — a neon lime effectively identical to the reference. No convention deviation needed |
+| Accent color via `rgb(var(--color-button))` | `scheme-1` is already `#1f1f21` / `#e3fc02` — a neon lime effectively identical to the reference. No convention deviation needed |
 | Products per page 4–24 (not 4–12 as briefed) | Same step of 4 requested, with headroom; scrolling one page converts better than paging |
 | No collection picker setting | Per brief — the collection is inferred from the template being viewed |
 | Stagger via CSS `transform: translateY()` on `nth-child` columns | Keeps DOM order intact for tab order and screen readers; needs no JavaScript |
@@ -231,7 +231,7 @@ Entirely the current `collection` object — no metafields, no hardcoded content
 - Dawn's `facets.js` + `component-facets.css` (consumed, not modified)
 - Dawn's `pagination.liquid` snippet
 - Dawn's placeholder SVG for products without images
-- Theme colour schemes, particularly `scheme-1`
+- Theme color schemes, particularly `scheme-1`
 - Work targets the unpublished dev theme **#154833191106** — never the live theme (#154044203202)
 
 Note: `component-price.css` is *not* needed, since no price is rendered.
